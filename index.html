@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АСУ ТП «АМЭМ-КЗН.421457.001-Э3» — Автономные гибридные энергомодули г. Казани (ГОСТ / ЕСКД)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gost: {
+                            bg: '#F1F5F9',
+                            paper: '#FFFFFF',
+                            ink: '#0F172A',
+                            border: '#334155',
+                            grid: '#E2E8F0',
+                            green: '#15803D',    // ГОСТ 12.4.026: Норма / Генерация
+                            blue: '#1D4ED8',     // ГОСТ 12.4.026: Управление / Шина
+                            amber: '#B45309',    // ГОСТ 12.4.026: Тепловой контур / Внимание
+                            red: '#B91C1C'       // ГОСТ 12.4.026: Авария / Нагрузка I кат.
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Инженерный стиль по ГОСТ 2.104 / ГОСТ 2.701 / АСУ ТП */
+        body {
+            background-color: #F1F5F9;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+
+        /* Строгие блоки по ЕСКД без лишних скруглений и теней */
+        .gost-panel {
+            background-color: #FFFFFF;
+            border: 2px solid #0F172A;
+            border-radius: 1px;
+            box-shadow: 3px 3px 0px rgba(15, 23, 42, 0.08);
+        }
+
+        .gost-subpanel {
+            background-color: #F8FAFC;
+            border: 1px solid #334155;
+            border-radius: 1px;
+        }
+
+        .gost-header-strip {
+            background-color: #E2E8F0;
+            border-bottom: 2px solid #0F172A;
+            color: #0F172A;
+        }
+
+        /* Миллиметровая бумага для мнемосхемы */
+        .millimeter-grid {
+            background-color: #FFFFFF;
+            background-image:
+                linear-gradient(to right, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+                linear-gradient(to right, rgba(148, 163, 184, 0.55) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.55) 1px, transparent 1px);
+            background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+        }
+
+        /* Анимация линий перетока по ГОСТ 2.701 */
+        .gost-flow-forward {
+            stroke-dasharray: 7 5;
+            animation: gostFlowFwd 1.1s linear infinite;
+        }
+        .gost-flow-reverse {
+            stroke-dasharray: 7 5;
+            animation: gostFlowRev 1.1s linear infinite;
+        }
+        .gost-flow-stopped {
+            stroke-dasharray: 3 4;
+            animation: none;
+            opacity: 0.35;
+        }
+
+        @keyframes gostFlowFwd {
+            from { stroke-dashoffset: 24; }
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes gostFlowRev {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: 24; }
+        }
+
+        /* Строгие ползунки задатчиков АСУ ТП */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 8px;
+            background: #CBD5E1;
+            border: 1px solid #334155;
+            border-radius: 0px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            height: 16px;
+            width: 12px;
+            border-radius: 1px;
+            background: #1D4ED8;
+            border: 1.5px solid #0F172A;
+        }
+        input[type=range].amber-thumb::-webkit-slider-thumb {
+            background: #B45309;
+        }
+        input[type=range].green-thumb::-webkit-slider-thumb {
+            background: #15803D;
+        }
+
+        /* Таблицы и основная надпись ГОСТ 2.104-2006 */
+        .gost-table th, .gost-table td {
+            border: 1px solid #334155;
+        }
+        .stamp-table {
+            border-collapse: collapse;
+            width: 100%;
+            border: 2px solid #0F172A;
+            background: #FFFFFF;
+        }
+        .stamp-table td, .stamp-table th {
+            border: 1px solid #0F172A;
+            padding: 2px 5px;
+            font-size: 11px;
+            line-height: 1.15;
+        }
+
+        /* Скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #64748B;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #FFFFFF !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-900 selection:bg-blue-700 selection:text-white pb-8">
+
+    <!-- УВЕДОМЛЕНИЯ ОПЕРАТОРА АСУ ТП -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none no-print"></div>
+
+    <!-- ВЕРХНИЙ ТЕХНИЧЕСКИЙ ЗАГОЛОВОК КОМПЛЕКСА АСУ ТП (ПО ГОСТ 34 / ЕСКД) -->
+    <header class="sticky top-0 z-40 bg-white border-b-2 border-slate-900 shadow-sm">
+        <div class="max-w-[1640px] mx-auto px-3 sm:px-5 py-2.5">
+            <!-- Верхняя строка шифра и нормативов -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-300 text-[11px] font-mono">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 bg-slate-900 text-white font-bold tracking-wider">
+                        ШИФР: АМЭМ-КЗН.421457.001-Э3
+                    </span>
+                    <span class="px-2 py-0.5 bg-slate-100 border border-slate-400 text-slate-800 font-semibold">
+                        ГОСТ Р 58651.2 / ГОСТ 34.602 / ГОСТ 2.701 (ЕСКД)
+                    </span>
+                    <span id="telemetryStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-green-50 border border-green-700 text-green-800 font-bold">
+                        <span id="telemetryDot" class="w-2 h-2 bg-green-700 inline-block"></span>
+                        <span id="telemetryStatusText">ОПРОС ДАТЧИКОВ: АКТИВЕН (T=1.5с)</span>
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 text-slate-700 font-semibold">
+                    <span>КЛИМАТ КАЗАНИ: <strong id="headerWeatherText" class="text-blue-800">+21.0°C | Ветер 2.8 м/с</strong></span>
+                    <span>•</span>
+                    <span>ВРЕМЯ АСУ ТП: <strong id="realTimeClock" class="text-slate-950 bg-slate-100 px-1.5 py-0.5 border border-slate-300">12:00:00</strong></span>
+                </div>
+            </div>
+
+            <!-- Основная строка наименования и пульта управления -->
+            <div class="mt-2 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+                <div>
+                    <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-950 uppercase tracking-tight leading-snug">
+                        Автономные многофункциональные энергомодули общественных пространств г. Казани
+                    </h1>
+                    <p class="text-xs text-slate-700 font-mono mt-0.5">
+                        Гибридная генерация: Твердооксидный топливный элемент (G1: ТОТЭ) + Бифасиальная СЭС (GB1) с адаптивной системой накопления (GB2: LiFePO4 + C1)
+                    </p>
+                </div>
+
+                <!-- Кнопки оперативного управления и выбора площадки Казани -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <!-- Выбор пилотной локации г. Казани -->
+                    <div class="flex items-center bg-slate-100 border border-slate-700 px-2 py-1 text-xs">
+                        <span class="font-mono font-bold text-slate-700 mr-1.5">ОБЪЕКТ:</span>
+                        <select id="locationSelect" onchange="handleLocationChange(this.value)" class="bg-white border border-slate-400 px-2 py-0.5 text-xs font-semibold text-slate-900 focus:outline-none cursor-pointer">
+                            <option value="black_lake">Площадка №1 — Парк «Чёрное озеро»</option>
+                            <option value="kaban">Площадка №2 — Набережная оз. Нижний Кабан</option>
+                            <option value="uritsky">Площадка №3 — Парк им. Урицкого</option>
+                            <option value="itpark">Площадка №4 — ИТ-парк им. Б. Рамеева / Иннополис</option>
+                            <option value="kremlin">Площадка №5 — Кремлёвская набережная</option>
+                        </select>
+                    </div>
+
+                    <!-- Пауза / Пуск опроса -->
+                    <button id="btnToggleSim" onclick="toggleSimulation()" class="px-2.5 py-1.5 text-xs font-mono font-bold bg-green-700 hover:bg-green-800 text-white border border-slate-900 transition flex items-center gap-1.5">
+                        <i id="iconToggleSim" class="fa-solid fa-pause"></i>
+                        <span id="textToggleSim">ПАУЗА ОПРОСА</span>
+                    </button>
+
+                    <!-- Случайный импульс (Демо) -->
+                    <button onclick="triggerRandomImpulse()" class="px-2.5 py-1.5 text-xs font-mono font-bold bg-white hover:bg-slate-100 text-blue-800 border border-slate-800 transition flex items-center gap-1.5" title="Сгенерировать случайный скачок внешних условий и нагрузки">
+                        <i class="fa-solid fa-dice"></i>
+                        <span>СЛУЧАЙНЫЙ ИМПУЛЬС</span>
+                    </button>
+
+                    <!-- Аварийный тест пускового тока -->
+                    <button onclick="triggerInrushCurrentTest()" class="px-2.5 py-1.5 text-xs font-mono font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-800 transition flex items-center gap-1.5" title="Испытание буфера ионисторов C1 при скачке пускового тока">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>ТЕСТ ПУСКОВОГО ТОКА (C1)</span>
+                    </button>
+
+                    <!-- Протокол испытаний по ГОСТ -->
+                    <button onclick="openProtocolModal()" class="px-3 py-1.5 text-xs font-mono font-bold bg-blue-800 hover:bg-blue-900 text-white border border-slate-950 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-contract"></i>
+                        <span>ПРОТОКОЛ ПО ГОСТ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Панель климатических и нагрузочных режимов г. Казани (для демонстрации комиссии) -->
+            <div class="mt-2 pt-2 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-mono font-bold uppercase text-slate-700 mr-1">
+                        <i class="fa-solid fa-sliders text-blue-800 mr-1"></i>ТИПОВЫЕ РЕЖИМЫ ИСПЫТАНИЙ (КАЗАНЬ):
+                    </span>
+                    <button onclick="applyScenario('sunny_noon')" id="scen_sunny_noon" class="scen-btn px-2.5 py-1 text-[11px] font-mono font-bold bg-blue-800 text-white border border-slate-900 transition">
+                        1. Ясный полдень (+24°C, Пик GB1)
+                    </button>
+                    <button onclick="applyScenario('winter_snow')" id="scen_winter_snow" class="scen-btn px-2.5 py-1 text-[11px] font-mono font-semibold bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-600 transition">
+                        2. Зима: Снег + Альбедо 0.85 (-14°C, Когенерация)
+                    </button>
+                    <button onclick="applyScenario('night_peak')" id="scen_night_peak" class="scen-btn px-2.5 py-1 text-[11px] font-mono font-semibold bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-600 transition">
+                        3. Ночной пик нагрузки (G1 + GB2)
+                    </button>
+                    <button onclick="applyScenario('cloudy_rain')" id="scen_cloudy_rain" class="scen-btn px-2.5 py-1 text-[11px] font-mono font-semibold bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-600 transition">
+                        4. Пасмурно / Дождь (+11°C)
+                    </button>
+                    <button onclick="applyScenario('random_stress')" id="scen_random_stress" class="scen-btn px-2.5 py-1 text-[11px] font-mono font-semibold bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-600 transition">
+                        5. Случайный режим (Динамический шум)
+                    </button>
+                </div>
+
+                <div class="text-[11px] font-mono text-slate-700 hidden 2xl:block">
+                    КООРДИНАТЫ УЗЛА: <strong id="coordDisplay" class="text-slate-950">55.7894° С.Ш., 49.1242° В.Д.</strong>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ АСУ ТП -->
+    <main class="max-w-[1640px] mx-auto px-3 sm:px-5 pt-4 space-y-4">
+
+        <!-- ВЕРХНЯЯ СВОДКА КОНТРОЛЬНО-ИЗМЕРИТЕЛЬНЫХ ПРИБОРОВ (4 БЛОКА КИПиА ПО ГОСТ) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+
+            <!-- КИП-1: СУММАРНАЯ ВЫРАБОТКА (G1 + GB1) -->
+            <div class="gost-panel p-3.5 border-l-8 border-l-green-700">
+                <div class="flex items-center justify-between border-b border-slate-300 pb-1.5">
+                    <span class="text-[11px] font-mono font-bold uppercase text-slate-700">ВЫРАБОТКА ЭНЕРГИИ (G1 + GB1)</span>
+                    <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 bg-green-100 text-green-900 border border-green-700">ГЕНЕРАЦИЯ</span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <div>
+                        <span id="kpiTotalGen" class="text-2xl sm:text-3xl font-extrabold font-mono text-green-800">5.92</span>
+                        <span class="text-xs font-mono font-bold text-slate-700 ml-1">кВт (эл.)</span>
+                    </div>
+                    <span id="kpiGenSplitRatio" class="text-xs font-mono font-semibold text-slate-700">G1: 52% | GB1: 48%</span>
+                </div>
+                <!-- Техническая шкала соотношения -->
+                <div class="mt-2 w-full h-3 bg-slate-200 border border-slate-700 flex overflow-hidden">
+                    <div id="barSofcShare" class="bg-amber-600 h-full transition-all duration-300" style="width: 52%" title="Доля ТОТЭ G1"></div>
+                    <div id="barSolarShare" class="bg-blue-600 h-full transition-all duration-300" style="width: 48%" title="Доля Бифасиальной СЭС GB1"></div>
+                </div>
+                <div class="mt-1.5 flex justify-between text-[11px] font-mono text-slate-800">
+                    <span>ТОТЭ (G1): <b id="kpiSofcVal">3.08 кВт</b></span>
+                    <span>СЭС (GB1): <b id="kpiSolarVal">2.84 кВт</b></span>
+                </div>
+            </div>
+
+            <!-- КИП-2: КОНТРОЛЬ ЭНЕРГОПОТРЕБЛЕНИЯ (RN1–RN7) -->
+            <div class="gost-panel p-3.5 border-l-8 border-l-red-700">
+                <div class="flex items-center justify-between border-b border-slate-300 pb-1.5">
+                    <span class="text-[11px] font-mono font-bold uppercase text-slate-700">ПОТРЕБЛЕНИЕ НАГРУЗКИ (RN1–RN7)</span>
+                    <span id="kpiActiveCountBadge" class="text-[11px] font-mono font-bold px-1.5 py-0.5 bg-red-50 text-red-900 border border-red-700">6 ИЗ 7 В РАБОТЕ</span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <div>
+                        <span id="kpiTotalLoad" class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-950">3.58</span>
+                        <span class="text-xs font-mono font-bold text-slate-700 ml-1">кВт</span>
+                    </div>
+                    <span class="text-xs font-mono text-slate-700">Уст. макс: <b>6.80 кВт</b></span>
+                </div>
+                <div class="mt-2 w-full h-3 bg-slate-200 border border-slate-700 overflow-hidden">
+                    <div id="barLoadLevel" class="bg-red-700 h-full transition-all duration-300" style="width: 53%"></div>
+                </div>
+                <div class="mt-1.5 flex justify-between text-[11px] font-mono text-slate-800">
+                    <span>Потери инв. UZ1: <b id="kpiInvLoss">0.08 кВт</b></span>
+                    <span>КПД шины: <b class="text-green-800">97.8%</b></span>
+                </div>
+            </div>
+
+            <!-- КИП-3: САЛЬДО-БАЛАНС МОЩНОСТИ ШИНЫ UZ1 -->
+            <div class="gost-panel p-3.5 border-l-8 border-l-blue-700">
+                <div class="flex items-center justify-between border-b border-slate-300 pb-1.5">
+                    <span class="text-[11px] font-mono font-bold uppercase text-slate-700">БАЛАНС МОЩНОСТИ ШИНЫ (UZ1)</span>
+                    <span id="kpiBalanceBadge" class="text-[11px] font-mono font-bold px-1.5 py-0.5 bg-green-100 text-green-900 border border-green-700">ПРОФИЦИТ (ЗАРЯД)</span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <div>
+                        <span id="kpiNetBalance" class="text-2xl sm:text-3xl font-extrabold font-mono text-green-800">+2.26</span>
+                        <span class="text-xs font-mono font-bold text-slate-700 ml-1">кВт</span>
+                    </div>
+                    <span class="text-xs font-mono text-slate-800">U_ш = <b id="kpiBusVoltage">50.4 В</b></span>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-300 flex justify-between text-[11px] font-mono text-slate-800">
+                    <span>Формула: <code>P_ген·η - P_нагр</code></span>
+                    <span>Ток СНЭ: <b id="kpiBatteryCurrent" class="text-blue-800">+44.8 А</b></span>
+                </div>
+            </div>
+
+            <!-- КИП-4: ПРОГНОЗ АВТОНОМНОГО РЕСУРСА АККУМУЛЯТОРА (GB2) -->
+            <div class="gost-panel p-3.5 border-l-8 border-l-amber-700">
+                <div class="flex items-center justify-between border-b border-slate-300 pb-1.5">
+                    <span class="text-[11px] font-mono font-bold uppercase text-slate-700">НАКОПИТЕЛЬ GB2 (ОСТАТОК / ПРОГНОЗ)</span>
+                    <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 bg-amber-100 text-amber-900 border border-amber-700">Емк: 24.0 кВт·ч</span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <div>
+                        <span id="kpiSocPercent" class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-950">78.5%</span>
+                        <span id="kpiSocKwh" class="text-xs font-mono font-semibold text-slate-700 ml-1">(18.84 кВт·ч)</span>
+                    </div>
+                    <span class="text-xs font-mono text-green-800 font-bold">SoH: 99.4%</span>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-300 flex items-center justify-between text-xs font-mono">
+                    <span id="kpiTimeLabel" class="text-slate-700 font-semibold">Время до 100% заряда:</span>
+                    <span id="kpiTimeValue" class="font-extrabold text-green-800 bg-green-50 px-1.5 py-0.5 border border-green-700">2 ч 17 мин</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- СРЕДНИЙ ИНЖЕНЕРНЫЙ РЯД: ЛЕВАЯ КОЛОНКА (УПРАВЛЕНИЕ ГЕНЕРАЦИЕЙ G1 + GB1) | ЦЕНТР/ПРАВО (МНЕМОСХЕМА ПО ГОСТ 2.701 + КОНТРОЛЬ СНЭ GB2) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- ЛЕВАЯ КОЛОНКА (4 колонки): ПУЛЬТ УПРАВЛЕНИЯ ГЕНЕРАЦИЕЙ (УЗЕЛ G1 — ТОТЭ И УЗЕЛ GB1 — БИФАСИАЛЬНАЯ СЭС) -->
+            <div class="lg:col-span-5 xl:col-span-4 space-y-4">
+
+                <!-- УЗЕЛ G1: МОДУЛЬ ТОТЭ (SOFC) С КОНТУРОМ КОГЕНЕРАЦИИ E1 -->
+                <div class="gost-panel">
+                    <div class="gost-header-strip px-3.5 py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 bg-slate-900 text-white font-mono text-xs font-bold">G1 + E1</span>
+                            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-tight">Модуль ТОТЭ (SOFC) и когенерация</h2>
+                        </div>
+                        <span id="sofcModeBadge" class="text-[11px] font-mono font-bold px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-800">
+                            РЕЖИМ: АВТО-ИИ
+                        </span>
+                    </div>
+
+                    <div class="p-3.5 space-y-3">
+                        <!-- Показатели электрической и тепловой генерации -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="gost-subpanel p-2.5">
+                                <span class="text-[11px] font-mono text-slate-600 block">Электр. мощность (P_G1):</span>
+                                <div class="flex items-baseline gap-1 mt-0.5">
+                                    <span id="sofcElecVal" class="text-2xl font-extrabold font-mono text-green-800">3.08</span>
+                                    <span class="text-xs font-mono text-slate-600">/ 5.0 кВт</span>
+                                </div>
+                            </div>
+                            <div class="gost-subpanel p-2.5">
+                                <span class="text-[11px] font-mono text-slate-600 block">Тепло когенерации (Q_E1):</span>
+                                <div class="flex items-baseline gap-1 mt-0.5">
+                                    <span id="sofcThermVal" class="text-2xl font-extrabold font-mono text-amber-700">1.79</span>
+                                    <span class="text-xs font-mono text-slate-600">кВт_т</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Переключатель режимов работы G1 по ГОСТ -->
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono mb-1">
+                                <span class="font-bold text-slate-700">Дискретный выбор режима G1:</span>
+                                <span id="sofcSetpointText" class="text-blue-800 font-bold">Уставка: 3.10 кВт</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5 font-mono text-[11px] font-bold">
+                                <button onclick="setSofcMode('auto')" id="btnSofc_auto" class="py-1.5 border border-slate-900 bg-blue-800 text-white transition">АВТО-ИИ</button>
+                                <button onclick="setSofcMode('nominal')" id="btnSofc_nominal" class="py-1.5 border border-slate-600 bg-slate-100 hover:bg-slate-200 text-slate-900 transition">НОМИНАЛ</button>
+                                <button onclick="setSofcMode('boost')" id="btnSofc_boost" class="py-1.5 border border-slate-600 bg-slate-100 hover:bg-slate-200 text-slate-900 transition">ФОРСАЖ</button>
+                                <button onclick="setSofcMode('standby')" id="btnSofc_standby" class="py-1.5 border border-slate-600 bg-slate-100 hover:bg-slate-200 text-slate-900 transition">РЕЗЕРВ</button>
+                            </div>
+                        </div>
+
+                        <!-- Ручной задатчик мощности ТОТЭ -->
+                        <div class="gost-subpanel p-2.5">
+                            <div class="flex justify-between text-[11px] font-mono mb-1">
+                                <span class="text-slate-700 font-semibold">Ручной задатчик мощности P_уст (кВт):</span>
+                                <span id="sofcSliderLabel" class="font-bold text-amber-800">3.10 кВт</span>
+                            </div>
+                            <input id="sofcSlider" type="range" min="0.6" max="5.0" step="0.1" value="3.1" oninput="handleSofcManualSlider(this.value)" class="w-full amber-thumb">
+                            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+                                <span>0.6 кВт (Горячий резерв)</span>
+                                <span>3.0 кВт (Номинал)</span>
+                                <span>5.0 кВт (Макс.)</span>
+                            </div>
+                        </div>
+
+                        <!-- Таблица параметров керамического стека ТОТЭ -->
+                        <table class="w-full gost-table text-[11px] font-mono">
+                            <tr class="bg-slate-100">
+                                <td class="p-1.5 text-slate-700">Температура стека YSZ (T_ст)</td>
+                                <td id="sofcStackTemp" class="p-1.5 font-bold text-right text-slate-950">764 °C</td>
+                            </tr>
+                            <tr>
+                                <td class="p-1.5 text-slate-700">Электрический КПД (η_эл)</td>
+                                <td id="sofcElecEff" class="p-1.5 font-bold text-right text-green-800">61.4 %</td>
+                            </tr>
+                            <tr class="bg-slate-100">
+                                <td class="p-1.5 text-slate-700">Расход биогаза / H₂-смеси</td>
+                                <td id="sofcGasFlow" class="p-1.5 font-bold text-right text-slate-950">0.52 м³/ч</td>
+                            </tr>
+                            <tr>
+                                <td class="p-1.5 text-slate-700">Утилизация тепла E1 (АКБ / Скамейки)</td>
+                                <td id="sofcHeatSplit" class="p-1.5 font-bold text-right text-amber-800">0.42 / 1.37 кВт_т</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- УЗЕЛ GB1: БИФАСИАЛЬНАЯ ФОТОЭЛЕКТРИЧЕСКАЯ СТАНЦИЯ (СЭС) -->
+                <div class="gost-panel">
+                    <div class="gost-header-strip px-3.5 py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 bg-slate-900 text-white font-mono text-xs font-bold">GB1</span>
+                            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-tight">Бифасиальная СЭС (Фронт + Тыл)</h2>
+                        </div>
+                        <span id="bifacialGainTag" class="text-[11px] font-mono font-bold px-2 py-0.5 bg-blue-100 text-blue-900 border border-blue-800">
+                            ПРИРОСТ ТЫЛА: +22.4%
+                        </span>
+                    </div>
+
+                    <div class="p-3.5 space-y-3">
+                        <!-- Раздельный учет выработки Фронт / Тыл / Сумма -->
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="gost-subpanel p-2">
+                                <span class="text-[10px] font-mono text-slate-600 block">ФРОНТ (Прямая)</span>
+                                <span id="pvFrontVal" class="text-lg font-extrabold font-mono text-blue-800">2.32</span>
+                                <span class="text-[10px] font-mono text-slate-600">кВт</span>
+                            </div>
+                            <div class="gost-subpanel p-2">
+                                <span class="text-[10px] font-mono text-slate-600 block">ТЫЛ (Альбедо)</span>
+                                <span id="pvRearVal" class="text-lg font-extrabold font-mono text-green-800">+0.52</span>
+                                <span class="text-[10px] font-mono text-slate-600">кВт</span>
+                            </div>
+                            <div class="gost-subpanel p-2 bg-green-50/60">
+                                <span class="text-[10px] font-mono text-slate-700 font-bold block">ИТОГО GB1</span>
+                                <span id="pvTotalVal" class="text-lg font-extrabold font-mono text-green-800">2.84</span>
+                                <span class="text-[10px] font-mono text-slate-700">кВт</span>
+                            </div>
+                        </div>
+
+                        <!-- Задатчик коэффициента отражения поверхности (Альбедо) -->
+                        <div class="gost-subpanel p-2.5">
+                            <div class="flex justify-between items-center text-[11px] font-mono mb-1">
+                                <span class="font-bold text-slate-800">Альбедо подстилающей поверхности (α):</span>
+                                <span id="albedoDescText" class="font-bold text-blue-800">0.35 (Светлая плитка)</span>
+                            </div>
+                            <input id="albedoSlider" type="range" min="0.15" max="0.85" step="0.01" value="0.35" oninput="handleAlbedoSlider(this.value)" class="w-full">
+                            <div class="grid grid-cols-4 gap-1 mt-1.5 text-[10px] font-mono">
+                                <button onclick="handleAlbedoSlider(0.15)" class="py-0.5 px-1 bg-white border border-slate-400 hover:bg-slate-100">0.15 Асфальт</button>
+                                <button onclick="handleAlbedoSlider(0.32)" class="py-0.5 px-1 bg-white border border-slate-400 hover:bg-slate-100">0.32 Вода/Парк</button>
+                                <button onclick="handleAlbedoSlider(0.55)" class="py-0.5 px-1 bg-white border border-slate-400 hover:bg-slate-100">0.55 Бетон</button>
+                                <button onclick="handleAlbedoSlider(0.85)" class="py-0.5 px-1 bg-blue-50 border border-blue-700 text-blue-900 font-bold hover:bg-blue-100">0.85 Снег</button>
+                            </div>
+                        </div>
+
+                        <!-- Задатчик инсоляции -->
+                        <div class="gost-subpanel p-2.5">
+                            <div class="flex justify-between text-[11px] font-mono mb-1">
+                                <span class="text-slate-700 font-semibold">Прямая солнечная инсоляция (E_ф):</span>
+                                <span id="insolationLabel" class="font-bold text-slate-950">780 Вт/м²</span>
+                            </div>
+                            <input id="insolationSlider" type="range" min="0" max="1050" step="10" value="780" oninput="handleInsolationSlider(this.value)" class="w-full green-thumb">
+                        </div>
+
+                        <div class="flex justify-between text-[11px] font-mono text-slate-700 pt-1 border-t border-slate-300">
+                            <span>MPPT контроллер: <b class="text-green-800">АКТИВЕН (99.2%)</b></span>
+                            <span>Наклон трекера: <b id="trackerAngleText">38° Юг</b></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ЦЕНТРАЛЬНАЯ И ПРАВАЯ ЧАСТЬ (8 колонок): МНЕМОСХЕМА ПО ГОСТ 2.701 + ГРАФИК + СНЭ GB2 -->
+            <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+
+                <!-- МНЕМОСХЕМА ПРИНЦИПИАЛЬНАЯ ЭЛЕКТРИЧЕСКАЯ И ТЕПЛОВАЯ (ПО ГОСТ 2.701 / ГОСТ 2.702) -->
+                <div class="gost-panel">
+                    <div class="gost-header-strip px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 bg-slate-900 text-white font-mono text-xs font-bold">СХЕМА Э3</span>
+                            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-tight">
+                                Мнемосхема принципиальная электрическая и тепловая (ГОСТ 2.701 / ГОСТ 2.702)
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] font-mono">
+                            <span class="flex items-center gap-1"><span class="w-3 h-1 bg-green-700 inline-block"></span>Генерация DC</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-1 bg-blue-700 inline-block"></span>Цепь СНЭ</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-1 bg-amber-700 inline-block"></span>Теплосеть E1</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-1 bg-red-700 inline-block"></span>Нагрузка RN</span>
+                        </div>
+                    </div>
+
+                    <!-- Чертежное поле на миллиметровой сетке -->
+                    <div class="p-2.5 millimeter-grid border-b border-slate-300">
+                        <svg viewBox="0 0 860 350" class="w-full h-auto select-none font-mono">
+                            <defs>
+                                <marker id="arrowGreen" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+                                </marker>
+                                <marker id="arrowBlue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+                                </marker>
+                                <marker id="arrowRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+                                </marker>
+                                <marker id="arrowAmber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+                                </marker>
+                            </defs>
+
+                            <!-- Координатные оси чертежа по периметру -->
+                            <rect x="4" y="4" width="852" height="342" fill="none" stroke="#0F172A" stroke-width="1.5"/>
+
+                            <!-- ЛИНИИ ЭЛЕКТРИЧЕСКИХ И ТЕПЛОВЫХ СВЯЗЕЙ -->
+                            <!-- 1. От GB1 (СЭС) к узлу UZ1 -->
+                            <path d="M 245 75 L 355 75 L 355 125" fill="none" stroke="#CBD5E1" stroke-width="4"/>
+                            <path id="svgFlowSolar" d="M 245 75 L 355 75 L 355 125" fill="none" stroke="#15803D" stroke-width="3" class="gost-flow-forward" marker-end="url(#arrowGreen)"/>
+                            <rect x="260" y="52" width="82" height="17" fill="#FFFFFF" stroke="#15803D" stroke-width="1"/>
+                            <text id="svgLineSolarText" x="301" y="64" text-anchor="middle" fill="#15803D" font-size="10" font-weight="700">56.3А | 2.84кВт</text>
+
+                            <!-- 2. От G1 (ТОТЭ) к узлу UZ1 -->
+                            <path d="M 245 235 L 355 235 L 355 205" fill="none" stroke="#CBD5E1" stroke-width="4"/>
+                            <path id="svgFlowSofc" d="M 245 235 L 355 235 L 355 205" fill="none" stroke="#15803D" stroke-width="3" class="gost-flow-forward" marker-end="url(#arrowGreen)"/>
+                            <rect x="260" y="242" width="82" height="17" fill="#FFFFFF" stroke="#15803D" stroke-width="1"/>
+                            <text id="svgLineSofcText" x="301" y="254" text-anchor="middle" fill="#15803D" font-size="10" font-weight="700">61.1А | 3.08кВт</text>
+
+                            <!-- 3. От UZ1 к группе потребителей RN1–RN7 -->
+                            <path d="M 505 145 L 570 75 L 615 75" fill="none" stroke="#CBD5E1" stroke-width="4"/>
+                            <path id="svgFlowLoad" d="M 505 145 L 570 75 L 615 75" fill="none" stroke="#B91C1C" stroke-width="3" class="gost-flow-forward" marker-end="url(#arrowRed)"/>
+                            <rect x="512" y="52" width="92" height="17" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1"/>
+                            <text id="svgLineLoadText" x="558" y="64" text-anchor="middle" fill="#B91C1C" font-size="10" font-weight="700">~230В | 3.58кВт</text>
+
+                            <!-- 4. От UZ1 к накопителю GB2 (Двунаправленная шина) -->
+                            <path d="M 505 185 L 570 235 L 615 235" fill="none" stroke="#CBD5E1" stroke-width="4"/>
+                            <path id="svgFlowBattery" d="M 505 185 L 570 235 L 615 235" fill="none" stroke="#1D4ED8" stroke-width="3" class="gost-flow-forward" marker-end="url(#arrowBlue)"/>
+                            <rect x="512" y="242" width="92" height="17" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1"/>
+                            <text id="svgLineBatText" x="558" y="254" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700">+44.8А | ЗАРЯД</text>
+
+                            <!-- 5. Тепловой контур когенерации E1 (от G1 к GB2 и RN5) -->
+                            <path d="M 130 295 L 130 326 L 730 326 L 730 295" fill="none" stroke="#FDE68A" stroke-width="4"/>
+                            <path id="svgFlowThermal" d="M 130 295 L 130 326 L 730 326 L 730 295" fill="none" stroke="#B45309" stroke-width="2.5" class="gost-flow-forward" marker-end="url(#arrowAmber)"/>
+                            <rect x="255" y="314" width="350" height="18" fill="#FFFBEB" stroke="#B45309" stroke-width="1"/>
+                            <text x="430" y="326" text-anchor="middle" fill="#92400E" font-size="9.5" font-weight="700">
+                                ТЕПЛОПРОВОД КОГЕНЕРАЦИИ E1 (ОБОГРЕВ СНЭ GB2 И СКАМЕЕК RN5): <tspan id="svgThermalVal">1.79 кВт_т</tspan>
+                            </text>
+
+                            <!-- УЗЕЛ GB1: БИФАСИАЛЬНАЯ СЭС (Верхний левый блок) -->
+                            <g transform="translate(20, 22)">
+                                <rect width="225" height="105" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+                                <rect width="225" height="22" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>
+                                <text x="8" y="15" fill="#0F172A" font-size="11" font-weight="800">GB1 — БИФАСИАЛЬНАЯ СЭС</text>
+                                <text x="217" y="15" text-anchor="end" fill="#1D4ED8" font-size="10" font-weight="700" id="svgAlbedoCode">α=0.35</text>
+                                <!-- УГО фотоэлемента по ГОСТ -->
+                                <circle cx="30" cy="56" r="16" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5"/>
+                                <line x1="22" y1="48" x2="38" y2="64" stroke="#0F172A" stroke-width="1.5"/>
+                                <text x="56" y="48" fill="#334155" font-size="10">Фронт: <tspan id="svgPvFront" font-weight="700" fill="#0F172A">2.32 кВт</tspan></text>
+                                <text x="56" y="64" fill="#334155" font-size="10">Тыл (альбедо): <tspan id="svgPvRear" font-weight="700" fill="#15803D">+0.52 кВт</tspan></text>
+                                <line x1="10" y1="78" x2="215" y2="78" stroke="#CBD5E1" stroke-width="1"/>
+                                <text x="12" y="95" fill="#0F172A" font-size="11" font-weight="700">P_GB1 = <tspan id="svgPvSum" fill="#15803D">2.84 кВт</tspan></text>
+                                <text x="215" y="95" text-anchor="end" fill="#475569" font-size="9.5" id="svgInsolation">E=780 Вт/м²</text>
+                            </g>
+
+                            <!-- УЗЕЛ G1 + E1: ТОТЭ И ТЕПЛООБМЕННИК (Нижний левый блок) -->
+                            <g transform="translate(20, 185)">
+                                <rect width="225" height="110" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+                                <rect width="225" height="22" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>
+                                <text x="8" y="15" fill="#0F172A" font-size="11" font-weight="800">G1 — ГЕНЕРАТОР ТОТЭ (SOFC)</text>
+                                <text x="217" y="15" text-anchor="end" fill="#B45309" font-size="10" font-weight="700">+E1</text>
+                                <!-- УГО топливного элемента -->
+                                <rect x="14" y="36" width="32" height="36" fill="#FFFBEB" stroke="#0F172A" stroke-width="1.5"/>
+                                <text x="30" y="58" text-anchor="middle" fill="#B45309" font-size="11" font-weight="800">G1</text>
+                                <text x="56" y="47" fill="#334155" font-size="10">T стека: <tspan id="svgSofcTemp" font-weight="700" fill="#0F172A">764 °C</tspan></text>
+                                <text x="56" y="62" fill="#334155" font-size="10">КПД эл.: <tspan id="svgSofcEff" font-weight="700" fill="#15803D">61.4%</tspan></text>
+                                <text x="56" y="77" fill="#334155" font-size="10">Тепло E1: <tspan id="svgSofcHeat" font-weight="700" fill="#B45309">1.79 кВт_т</tspan></text>
+                                <line x1="10" y1="84" x2="215" y2="84" stroke="#CBD5E1" stroke-width="1"/>
+                                <text x="12" y="101" fill="#0F172A" font-size="11" font-weight="700">P_G1 = <tspan id="svgSofcPower" fill="#15803D">3.08 кВт</tspan></text>
+                                <text x="215" y="101" text-anchor="end" fill="#475569" font-size="9.5" id="svgGasFlow">Qг=0.52 м³/ч</text>
+                            </g>
+
+                            <!-- УЗЕЛ UZ1: ГИБРИДНАЯ ШИНА DC/AC И ИНВЕРТОР (Центральный блок) -->
+                            <g transform="translate(335, 110)">
+                                <rect width="170" height="115" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+                                <rect width="170" height="22" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>
+                                <text x="85" y="15" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">UZ1 — ШИНА 48В DC / ~230В</text>
+                                <line x1="15" y1="62" x2="155" y2="62" stroke="#0F172A" stroke-width="1" stroke-dasharray="3 3"/>
+                                <text x="85" y="42" text-anchor="middle" fill="#334155" font-size="10">Сальдо-баланс шины:</text>
+                                <text x="85" y="57" text-anchor="middle" fill="#15803D" font-size="13" font-weight="800" id="svgUzNet">+2.26 кВт</text>
+                                <text x="85" y="79" text-anchor="middle" fill="#0F172A" font-size="10" id="svgUzVolt">U_dc = 50.4 В | η = 97.8%</text>
+                                <rect x="18" y="88" width="134" height="18" fill="#F1F5F9" stroke="#334155" stroke-width="1"/>
+                                <text x="85" y="100" text-anchor="middle" fill="#1D4ED8" font-size="9.5" font-weight="700" id="svgUzMode">АВТО-БАЛАНСИРОВКА</text>
+                            </g>
+
+                            <!-- УЗЕЛ RN1–RN7: ВЕДОМОСТЬ ПОТРЕБИТЕЛЕЙ (Верхний правый блок) -->
+                            <g transform="translate(615, 22)">
+                                <rect width="225" height="105" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+                                <rect width="225" height="22" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>
+                                <text x="8" y="15" fill="#0F172A" font-size="11" font-weight="800">RN1..RN7 — НАГРУЗКА</text>
+                                <text x="217" y="15" text-anchor="end" fill="#B91C1C" font-size="10" font-weight="700" id="svgRnCount">6/7 ВКЛ</text>
+                                <text x="12" y="43" fill="#334155" font-size="10">I кат. (Безопасность): <tspan font-weight="700" fill="#0F172A">ВКЛ</tspan></text>
+                                <text x="12" y="59" fill="#334155" font-size="10">Постов зарядки СИМ: <tspan id="svgSimPosts" font-weight="700" fill="#1D4ED8">5 из 8</tspan></text>
+                                <line x1="10" y1="74" x2="215" y2="74" stroke="#CBD5E1" stroke-width="1"/>
+                                <text x="12" y="93" fill="#0F172A" font-size="11" font-weight="700">P_нагр = <tspan id="svgLoadSum" fill="#B91C1C">3.58 кВт</tspan></text>
+                                <text x="215" y="93" text-anchor="end" fill="#475569" font-size="9.5">cos φ = 0.98</text>
+                            </g>
+
+                            <!-- УЗЕЛ GB2 + C1: АДАПТИВНАЯ СНЭ И ИОНИСТОРЫ (Нижний правый блок) -->
+                            <g transform="translate(615, 185)">
+                                <rect width="225" height="110" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+                                <rect width="225" height="22" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>
+                                <text x="8" y="15" fill="#0F172A" font-size="11" font-weight="800">GB2 — АДАПТИВНАЯ СНЭ</text>
+                                <text x="217" y="15" text-anchor="end" fill="#1D4ED8" font-size="10" font-weight="700">+БУФЕР C1</text>
+                                <!-- УГО аккумулятора и конденсатора по ГОСТ -->
+                                <g stroke="#0F172A" stroke-width="2">
+                                    <line x1="22" y1="40" x2="22" y2="68"/>
+                                    <line x1="30" y1="47" x2="30" y2="61" stroke-width="3.5"/>
+                                    <line x1="38" y1="40" x2="38" y2="68"/>
+                                    <line x1="46" y1="47" x2="46" y2="61" stroke-width="3.5"/>
+                                </g>
+                                <text x="60" y="46" fill="#334155" font-size="10">Заряд SoC: <tspan id="svgSocVal" font-weight="800" fill="#0F172A">78.5%</tspan> (18.8 кВт·ч)</text>
+                                <text x="60" y="61" fill="#334155" font-size="10">Ионисторы C1: <tspan id="svgScapVal" font-weight="700" fill="#1D4ED8">98.4%</tspan></text>
+                                <text x="60" y="76" fill="#334155" font-size="10">Темп. ячеек: <tspan id="svgBatTemp" font-weight="700" fill="#15803D">+22.4 °C</tspan></text>
+                                <line x1="10" y1="84" x2="215" y2="84" stroke="#CBD5E1" stroke-width="1"/>
+                                <text x="12" y="101" fill="#0F172A" font-size="10.5" font-weight="700" id="svgBatFooter">РЕЖИМ: ЗАРЯД (+2.26 кВт)</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Нижняя строка экспликации по ГОСТ 2.701 -->
+                    <div class="px-3.5 py-2 bg-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-700">
+                        <span><b>Экспликация узлов по ГОСТ 2.701:</b> G1 — ТОТЭ; E1 — Когенерационный теплообменник; GB1 — Бифасиальная СЭС; GB2 — LiFePO4 АКБ; C1 — Модуль ионисторов; UZ1 — Инверторно-распределительный узел.</span>
+                    </div>
+                </div>
+
+                <!-- НИЖНИЙ ПОДРЯД В ПРАВОЙ ЧАСТИ: ГРАФИК ПРОЦЕССОВ + УЗЕЛ GB2 (РАСЧЕТ АККУМУЛЯТОРА) -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+                    <!-- ОСЦИЛЛОГРАММА / ГРАФИК МОЩНОСТЕЙ НА МИЛЛИМЕТРОВКЕ (7 колонок) -->
+                    <div class="xl:col-span-7 gost-panel flex flex-col justify-between">
+                        <div class="gost-header-strip px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-tight">
+                                Диаграмма выработки и потребления (Реальное время)
+                            </span>
+                            <div class="flex items-center gap-3 text-[10px] font-mono font-bold">
+                                <span class="text-green-800">■ P_ген (G1+GB1)</span>
+                                <span class="text-amber-700">■ P_ТОТЭ (G1)</span>
+                                <span class="text-red-700">■ P_нагр (RN)</span>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <div class="relative h-56 w-full border border-slate-400 bg-white">
+                                <canvas id="gostChartCanvas" class="w-full h-full block"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- УЗЕЛ GB2: РАСЧЕТ ОСТАТКА АККУМУЛЯТОРА И КОНТРОЛЬ СНЭ (5 колонок) -->
+                    <div class="xl:col-span-5 gost-panel flex flex-col justify-between">
+                        <div class="gost-header-strip px-3.5 py-2 flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 bg-slate-900 text-white font-mono text-xs font-bold">GB2 + C1</span>
+                                <span class="text-xs font-extrabold uppercase">Контроль СНЭ и расчет резерва</span>
+                            </div>
+                            <span id="gb2StateBadge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 bg-green-100 text-green-900 border border-green-700">
+                                ЗАРЯД
+                            </span>
+                        </div>
+
+                        <div class="p-3.5 space-y-2.5">
+                            <!-- Шкала заряда SoC -->
+                            <div class="gost-subpanel p-2.5">
+                                <div class="flex justify-between items-baseline font-mono text-xs mb-1">
+                                    <span class="font-bold text-slate-700">Уровень заряда SoC (Порог мин. 15%):</span>
+                                    <span id="gb2SocText" class="text-base font-extrabold text-slate-950">78.5% (18.84 кВт·ч)</span>
+                                </div>
+                                <div class="w-full h-4 bg-slate-200 border border-slate-800 relative overflow-hidden">
+                                    <!-- Отметка минимального порога 15% -->
+                                    <div class="absolute top-0 bottom-0 left-[15%] w-0.5 bg-red-700 z-10" title="Неснижаемый аварийный остаток 15% для I категории ПУЭ"></div>
+                                    <div id="gb2SocBar" class="h-full bg-blue-700 transition-all duration-300" style="width: 78.5%"></div>
+                                </div>
+                                <!-- Ручной тест SoC для демонстрации членам жюри -->
+                                <div class="mt-2 flex items-center justify-between gap-2 text-[10px] font-mono">
+                                    <span class="text-slate-600">Имитация SoC (для комиссии):</span>
+                                    <input id="manualSocSlider" type="range" min="15" max="99" step="1" value="78" oninput="handleManualSocSlider(this.value)" class="w-28">
+                                </div>
+                            </div>
+
+                            <!-- Блок точного физического расчета времени -->
+                            <div class="p-2.5 bg-amber-50/70 border-2 border-slate-800 font-mono">
+                                <span id="gb2CalcTitle" class="text-[11px] text-slate-700 font-bold block uppercase">
+                                    Расчетное время до полного заряда (100%):
+                                </span>
+                                <div class="flex items-baseline justify-between mt-1">
+                                    <span id="gb2CalcTime" class="text-xl font-extrabold text-green-800">2 ч 17 мин</span>
+                                    <span id="gb2CalcSub" class="text-[10px] text-slate-600">Автономный ход при откл. ген: ~4.5 ч</span>
+                                </div>
+                            </div>
+
+                            <!-- Технические параметры GB2 и ионисторов C1 -->
+                            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+                                <div class="gost-subpanel p-1.5 flex justify-between">
+                                    <span class="text-slate-600">Ток СНЭ:</span>
+                                    <b id="gb2CurrentVal" class="text-blue-800">+44.8 А</b>
+                                </div>
+                                <div class="gost-subpanel p-1.5 flex justify-between">
+                                    <span class="text-slate-600">Ионисторы C1:</span>
+                                    <b id="gb2SupercapVal" class="text-green-800">98.4%</b>
+                                </div>
+                                <div class="gost-subpanel p-1.5 flex justify-between">
+                                    <span class="text-slate-600">Темп. АКБ:</span>
+                                    <b id="gb2TempVal" class="text-slate-900">+22.4 °C</b>
+                                </div>
+                                <div class="gost-subpanel p-1.5 flex justify-between">
+                                    <span class="text-slate-600">Ресурс SoH:</span>
+                                    <b class="text-green-800">99.4%</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- НИЖНИЙ РЯД: ВЕДОМОСТЬ ПОДКЛЮЧЕННЫХ ПОТРЕБИТЕЛЕЙ (ТАБЛИЦА ПО ГОСТ) + ЭКОЛОГО-ЭКОНОМИЧЕСКИЙ ЭФФЕКТ И ЖУРНАЛ АСУ ТП -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+            <!-- ВЕДОМОСТЬ ПОДКЛЮЧЕННЫХ ПОТРЕБИТЕЛЕЙ RN1–RN7 (8 колонок) -->
+            <div class="xl:col-span-8 gost-panel">
+                <div class="gost-header-strip px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-tight">
+                            Ведомость подключенных потребителей энергомодуля (Узлы нагрузки RN1–RN7 по ПУЭ)
+                        </h2>
+                        <p class="text-[11px] font-mono text-slate-700">
+                            Оперативное управление коммутационными аппаратами QF1–QF7 с автоматическим пересчетом резерва СНЭ
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button onclick="turnOnAllConsumers()" class="px-2.5 py-1 text-[11px] font-mono font-bold bg-white hover:bg-slate-100 text-slate-900 border border-slate-800 transition">
+                            ВКЛЮЧИТЬ ВСЕ (RN1–RN7)
+                        </button>
+                        <button onclick="activateEcoLoadShedding()" class="px-2.5 py-1 text-[11px] font-mono font-bold bg-amber-700 hover:bg-amber-800 text-white border border-slate-900 transition">
+                            ЭКО-РЕЖИМ (ОТКЛ. III КАТ. ПУЭ)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-3 overflow-x-auto">
+                    <table class="w-full gost-table text-left border-collapse text-xs font-mono">
+                        <thead>
+                            <tr class="bg-slate-200 text-slate-900 font-bold text-[11px] uppercase">
+                                <th class="py-2 px-2.5 text-center w-16">Поз.</th>
+                                <th class="py-2 px-3">Наименование узла нагрузки и режим работы</th>
+                                <th class="py-2 px-2.5 text-center w-28">Кат. ПУЭ</th>
+                                <th class="py-2 px-2.5 text-right w-28">Мощность</th>
+                                <th class="py-2 px-2 text-right w-16">Доля</th>
+                                <th class="py-2 px-2.5 text-center w-32 no-print">Коммутация</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consumersTableBody" class="divide-y divide-slate-300">
+                            <!-- Заполняется динамически из JS -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 font-bold text-slate-950">
+                                <td colspan="3" class="py-2 px-3 text-right uppercase">Суммарная активная мощность нагрузки (∑ P_RN):</td>
+                                <td id="tableTotalLoadKw" class="py-2 px-2.5 text-right text-red-800 text-sm">3.58 кВт</td>
+                                <td class="py-2 px-2 text-right">100%</td>
+                                <td id="tableActiveSummary" class="py-2 px-2.5 text-center text-[11px] text-green-800 no-print">6 из 7 ВКЛ</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ КОЛОНКА (4 колонки): ЭКОЛОГО-ЭКОНОМИЧЕСКИЙ ЭФФЕКТ (КИУМ) И ЖУРНАЛ ОПЕРАТИВНЫХ СООБЩЕНИЙ АСУ ТП -->
+            <div class="xl:col-span-4 space-y-4">
+
+                <!-- БЛОК ЭКОЛОГО-ЭКОНОМИЧЕСКОЙ ЭФФЕКТИВНОСТИ И РЕСУРСА -->
+                <div class="gost-panel">
+                    <div class="gost-header-strip px-3.5 py-2 flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-tight">Технико-экономические показатели (КИУМ / ESG)</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 bg-green-100 text-green-900 border border-green-700">КАЗАНЬ</span>
+                    </div>
+                    <div class="p-3 grid grid-cols-2 gap-2 font-mono text-xs">
+                        <div class="gost-subpanel p-2">
+                            <span class="text-[10px] text-slate-600 block">КПД когенерации (G1+E1):</span>
+                            <span id="esgChpEff" class="text-base font-extrabold text-green-800">88.6 %</span>
+                        </div>
+                        <div class="gost-subpanel p-2">
+                            <span class="text-[10px] text-slate-600 block">Снижение выбросов CO₂:</span>
+                            <span id="esgCo2Val" class="text-base font-extrabold text-blue-800">42.8 кг/сут</span>
+                        </div>
+                        <div class="gost-subpanel p-2">
+                            <span class="text-[10px] text-slate-600 block">Экономия топлива (гибрид):</span>
+                            <span id="esgFuelSave" class="text-base font-extrabold text-amber-800">46.2 %</span>
+                        </div>
+                        <div class="gost-subpanel p-2">
+                            <span class="text-[10px] text-slate-600 block">Наработка стека G1:</span>
+                            <span class="text-base font-extrabold text-slate-900">4 180 ч</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ЖУРНАЛ ОПЕРАТИВНЫХ СООБЩЕНИЙ АСУ ТП -->
+                <div class="gost-panel">
+                    <div class="gost-header-strip px-3.5 py-2 flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-tight">Журнал оперативных сообщений АСУ ТП</span>
+                        <button onclick="clearGostLog()" class="text-[10px] font-mono font-bold px-1.5 py-0.5 bg-white border border-slate-600 hover:bg-slate-100 no-print">
+                            СБРОС
+                        </button>
+                    </div>
+                    <div id="gostLogContainer" class="p-2.5 h-48 overflow-y-auto space-y-1.5 font-mono text-[11px] bg-slate-50">
+                        <!-- Записи лога -->
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ОСНОВНАЯ НАДПИСЬ (ЧЕРТЕЖНЫЙ ШТАМП) ПО ГОСТ 2.104-2006 (ФОРМА 1) -->
+        <footer class="pt-2">
+            <div class="overflow-x-auto">
+                <table class="stamp-table font-mono text-slate-950 min-w-[920px]">
+                    <tbody>
+                        <tr>
+                            <td class="w-10 text-center font-bold bg-slate-100">Изм.</td>
+                            <td class="w-12 text-center font-bold bg-slate-100">Лист</td>
+                            <td class="w-28 text-center font-bold bg-slate-100">№ докум.</td>
+                            <td class="w-16 text-center font-bold bg-slate-100">Подп.</td>
+                            <td class="w-20 text-center font-bold bg-slate-100">Дата</td>
+                            <td colspan="4" rowspan="2" class="text-center font-extrabold text-sm tracking-widest bg-slate-50">
+                                АМЭМ-КЗН.421457.001-Э3
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-center">1</td>
+                            <td class="text-center">Зам.</td>
+                            <td class="text-center">КЗН-04/26</td>
+                            <td class="text-center italic">Иванов</td>
+                            <td id="stampDateCell" class="text-center">17.10.26</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="font-semibold bg-slate-100">Разраб.</td>
+                            <td class="italic">Проектная гр.</td>
+                            <td class="text-center italic">ПГ</td>
+                            <td class="text-center">10.2026</td>
+                            <td rowspan="4" class="px-3 py-1 text-center font-bold text-xs sm:text-sm uppercase leading-snug">
+                                Автономный многофункциональный энергомодуль на основе гибридной генерации (ТОТЭ, бифасиальная СЭС) с адаптивной СНЭ.<br>
+                                <span class="font-normal text-[11px] text-slate-700">Мнемосхема АСУ ТП и ведомость энергетического баланса</span>
+                            </td>
+                            <td class="w-16 text-center font-bold bg-slate-100">Лит.</td>
+                            <td class="w-16 text-center font-bold bg-slate-100">Масса</td>
+                            <td class="w-20 text-center font-bold bg-slate-100">Масштаб</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="font-semibold bg-slate-100">Пров.</td>
+                            <td class="italic">Кафедра ЭСиС</td>
+                            <td class="text-center italic">КЭ</td>
+                            <td class="text-center">10.2026</td>
+                            <td rowspan="2" class="text-center font-extrabold text-sm text-blue-900">О₁</td>
+                            <td rowspan="2" class="text-center font-bold">840 кг</td>
+                            <td rowspan="2" class="text-center font-bold">1 : 1</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="font-semibold bg-slate-100">Т. контр.</td>
+                            <td class="italic">Гл. энергетик</td>
+                            <td class="text-center italic">ГЭ</td>
+                            <td class="text-center">10.2026</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="font-semibold bg-slate-100">Утв.</td>
+                            <td class="italic">Комиссия КЗН</td>
+                            <td class="text-center italic">КК</td>
+                            <td class="text-center">10.2026</td>
+                            <td class="text-center font-bold">Лист 1</td>
+                            <td colspan="2" class="text-center font-bold">Листов 1</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-[10px] text-slate-600 bg-slate-50">
+                                Копировал: АСУ ТП SCADA Web-Terminal v5.0 (ГОСТ 2.104-2006 Форма 1)
+                            </td>
+                            <td class="text-center text-[11px] font-bold bg-slate-100">
+                                Формат А3 (Электронный документ АСУ ТП)
+                            </td>
+                            <td colspan="3" class="text-center font-extrabold text-xs bg-slate-100 text-slate-900">
+                                г. КАЗАНЬ • ЭНЕРГОТЕХ-2026
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПРОТОКОЛ ИСПЫТАНИЙ ПО ГОСТ ДЛЯ КОНКУРСНОЙ КОМИССИИ -->
+    <div id="protocolModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="gost-panel max-w-4xl w-full bg-white p-6 max-h-[92vh] overflow-y-auto space-y-4">
+            <div class="flex items-start justify-between border-b-2 border-slate-900 pb-3">
+                <div>
+                    <span class="px-2 py-0.5 bg-slate-900 text-white font-mono text-xs font-bold">
+                        ФОРМА ПО ГОСТ 34.603-92 / ГОСТ Р 58651.2
+                    </span>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-950 uppercase mt-1.5">
+                        ПРОТОКОЛ № АМЭМ-01 стендовых испытаний автономного гибридного энергомодуля
+                    </h3>
+                </div>
+                <button onclick="closeProtocolModal()" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 border border-slate-800 font-mono text-xs font-bold">
+                    [X] ЗАКРЫТЬ
+                </button>
+            </div>
+
+            <div class="text-xs font-mono space-y-3 text-slate-900">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-100 p-3 border border-slate-600">
+                    <div><b>Объект внедрения (г. Казань):</b> <span id="protLocationName">Парк «Чёрное озеро»</span></div>
+                    <div><b>Шифр документации:</b> АМЭМ-КЗН.421457.001-ПМ</div>
+                    <div><b>Климатические условия замера:</b> <span id="protWeather">Ясный полдень (+21.0°C)</span></div>
+                    <div><b>Статус автоматики безопасности:</b> НОРМА (I категория ПУЭ защищена)</div>
+                </div>
+
+                <!-- Таблица замеров -->
+                <table class="w-full gost-table border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-200 font-bold">
+                            <th class="p-2 text-left">Поз.</th>
+                            <th class="p-2 text-left">Контролируемый параметр энергомодуля</th>
+                            <th class="p-2 text-center">Норма по ТЗ</th>
+                            <th class="p-2 text-right">Фактическое значение</th>
+                            <th class="p-2 text-center">Заключение</th>
+                        </tr>
+                    </thead>
+                    <tbody id="protocolTableBody">
+                        <!-- Заполняется динамически при открытии -->
+                    </tbody>
+                </table>
+
+                <div class="p-3 bg-slate-50 border border-slate-500 leading-relaxed">
+                    <b>Вывод аттестационной комиссии:</b> Гибридная архитектура «ТОТЭ (G1) + Бифасиальная СЭС (GB1)» с когенерационным обогревом LiFePO4 накопителя (GB2) и буфером суперконденсаторов (C1) обеспечивает 100% автономное энергоснабжение общественного пространства г. Казани во всех климатических режимах (от -25°C зимой при высоком альбедо снежного покрова до +32°C летом) без прокладки кабельных траншей.
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-400 no-print">
+                <button onclick="copyProtocolText()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-800 font-mono text-xs font-bold">
+                    <i class="fa-regular fa-copy mr-1"></i>СКОПИРОВАТЬ ДАННЫЕ (JSON)
+                </button>
+                <button onclick="window.print()" class="px-3 py-1.5 bg-blue-800 hover:bg-blue-900 text-white border border-slate-950 font-mono text-xs font-bold">
+                    <i class="fa-solid fa-print mr-1"></i>ПЕЧАТЬ ПРОТОКОЛА ПО ГОСТ
+                </button>
+                <button onclick="closeProtocolModal()" class="px-3 py-1.5 bg-slate-900 text-white font-mono text-xs font-bold">
+                    ГОТОВО
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МАТЕМАТИЧЕСКОЕ ЯДРО СИМУЛЯЦИИ, ГРАФИКА И УПРАВЛЕНИЯ АСУ ТП -->
+    <script>
+        // ============================================================================
+        // 1. БАЗА ПИЛОТНЫХ ПЛОЩАДОК Г. КАЗАНИ И СОСТОЯНИЕ АСУ ТП
+        // ============================================================================
+        const KAZAN_SITES = {
+            black_lake: {
+                name: 'Площадка №1 — Парк «Чёрное озеро»',
+                coords: '55.7894° С.Ш., 49.1242° В.Д.',
+                albedo: 0.35,
+                albedoType: 'Светлая плитка / Водное зеркало',
+                insolation: 780,
+                tempC: 21.0,
+                sofcSet: 3.1,
+                simPosts: 5
+            },
+            kaban: {
+                name: 'Площадка №2 — Набережная оз. Нижний Кабан',
+                coords: '55.7785° С.Ш., 49.1231° В.Д.',
+                albedo: 0.44,
+                albedoType: 'Отражение от воды + террасная доска',
+                insolation: 820,
+                tempC: 20.5,
+                sofcSet: 2.9,
+                simPosts: 6
+            },
+            uritsky: {
+                name: 'Площадка №3 — Парк им. Урицкого',
+                coords: '55.8341° С.Ш., 49.0645° В.Д.',
+                albedo: 0.26,
+                albedoType: 'Парковая брусчатка и газон',
+                insolation: 740,
+                tempC: 19.8,
+                sofcSet: 3.2,
+                simPosts: 4
+            },
+            itpark: {
+                name: 'Площадка №4 — ИТ-парк им. Б. Рамеева / Иннополис',
+                coords: '55.7804° С.Ш., 49.1319° В.Д.',
+                albedo: 0.40,
+                albedoType: 'Светлый керамогранит смарт-площади',
+                insolation: 800,
+                tempC: 21.5,
+                sofcSet: 3.4,
+                simPosts: 7
+            },
+            kremlin: {
+                name: 'Площадка №5 — Кремлёвская набережная',
+                coords: '55.8035° С.Ш., 49.1095° В.Д.',
+                albedo: 0.50,
+                albedoType: 'Белокаменное покрытие + р. Казанка',
+                insolation: 850,
+                tempC: 20.0,
+                sofcSet: 3.5,
+                simPosts: 6
+            }
+        };
+
+        const state = {
+            isRunning: true,
+            randomStressMode: false,
+            siteKey: 'black_lake',
+            ambientTempC: 21.0,
+            windSpeedMs: 2.8,
+
+            // Узел G1: ТОТЭ (SOFC) + Когенерация E1
+            sofcMode: 'auto', // 'auto', 'nominal', 'boost', 'standby'
+            sofcSetpointKw: 3.10,
+            sofcPowerKw: 3.08,
+            sofcThermalKw: 1.79,
+            sofcStackTempC: 764,
+            sofcEffPercent: 61.4,
+            sofcGasFlowM3h: 0.52,
+
+            // Узел GB1: Бифасиальная СЭС
+            insolationWm2: 780,
+            albedo: 0.35,
+            pvFrontKw: 2.32,
+            pvRearKw: 0.52,
+            pvTotalKw: 2.84,
+
+            // Узел GB2 + C1: Адаптивная СНЭ
+            batteryCapKwh: 24.0,
+            socPercent: 78.5,
+            supercapPercent: 98.4,
+            batteryTempC: 22.4,
+
+            // Узел UZ1: Баланс шины
+            inverterEff: 0.978,
+            totalGenKw: 5.92,
+            totalLoadKw: 3.58,
+            invLossKw: 0.08,
+            netBalanceKw: 2.26,
+            dcBusVolt: 50.4,
+            batteryCurrentA: 44.8,
+
+            // Ведомость потребителей RN1–RN7 (по ГОСТ и ПУЭ)
+            consumers: [
+                {
+                    code: 'RN1',
+                    name: 'Зарядная станция СИМ (электросамокаты и электровелосипеды)',
+                    category: 'III кат.',
+                    catLevel: 3,
+                    nominalKw: 1.92,
+                    currentKw: 1.20,
+                    active: true,
+                    postsActive: 5,
+                    postsMax: 8
+                },
+                {
+                    code: 'RN2',
+                    name: 'Архитектурно-ландшафтное адаптивное LED-освещение парка',
+                    category: 'II кат.',
+                    catLevel: 2,
+                    nominalKw: 0.68,
+                    currentKw: 0.66,
+                    active: true
+                },
+                {
+                    code: 'RN3',
+                    name: 'Терминал «Безопасный город», камеры 360° и экстренная связь 112',
+                    category: 'I кат. (Особая)',
+                    catLevel: 1,
+                    nominalKw: 0.32,
+                    currentKw: 0.32,
+                    active: true
+                },
+                {
+                    code: 'RN4',
+                    name: 'Городской узел связи Wi-Fi 6 + ретранслятор 5G + USB Type-C PD (65W)',
+                    category: 'II кат.',
+                    catLevel: 2,
+                    nominalKw: 0.48,
+                    currentKw: 0.46,
+                    active: true
+                },
+                {
+                    code: 'RN5',
+                    name: 'Инфракрасный подогрев скамеек и зоны ожидания (Когенерация E1 + ТЭН)',
+                    category: 'III кат.',
+                    catLevel: 3,
+                    nominalKw: 1.15,
+                    currentKw: 0.00,
+                    active: false
+                },
+                {
+                    code: 'RN6',
+                    name: 'Интерактивное инфо-табло E-Ink / LCD и эко-мониторинг воздуха (PM2.5, CO₂)',
+                    category: 'III кат.',
+                    catLevel: 3,
+                    nominalKw: 0.52,
+                    currentKw: 0.51,
+                    active: true
+                },
+                {
+                    code: 'RN7',
+                    name: 'Система термостатирования приборного шкафа и собственных нужд АСУ ТП',
+                    category: 'I кат.',
+                    catLevel: 1,
+                    nominalKw: 0.43,
+                    currentKw: 0.43,
+                    active: true
+                }
+            ],
+
+            // Архив телеметрии для графика на миллиметровке (25 точек)
+            history: {
+                time: [],
+                totalGen: [],
+                sofcGen: [],
+                totalLoad: []
+            }
+        };
+
+        // ============================================================================
+        // 2. ИНИЦИАЛИЗАЦИЯ И ЦИКЛ ОПРОСА ДАТЧИКОВ (1.5 СЕК)
+        // ============================================================================
+        window.onload = function () {
+            const now = new Date();
+            // Заполняем историю 22 точками для мгновенной отрисовки диаграммы
+            for (let i = 22; i >= 1; i--) {
+                const t = new Date(now.getTime() - i * 1500);
+                state.history.time.push(t.toTimeString().split(' ')[0]);
+                const gSofc = +(3.05 + (Math.random() - 0.5) * 0.16).toFixed(2);
+                const gPv = +(2.80 + (Math.random() - 0.5) * 0.25).toFixed(2);
+                state.history.sofcGen.push(gSofc);
+                state.history.totalGen.push(+(gSofc + gPv).toFixed(2));
+                state.history.totalLoad.push(+(3.55 + (Math.random() - 0.5) * 0.22).toFixed(2));
+            }
+
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            renderConsumersTable();
+            addGostLog('КОД-100', 'Запуск АСУ ТП АМЭМ-КЗН.421457.001-Э3. Самодиагностика узлов G1, GB1, GB2, UZ1 успешно завершена.', 'green');
+            addGostLog('КОД-104', 'Контур I категории надежности ПУЭ (RN3: Безопасный город / 112 и RN7: Собственные нужды) поставлен на защиту.', 'blue');
+
+            recalculateBalanceAndRender(false);
+
+            setInterval(() => {
+                if (state.isRunning) {
+                    stepTelemetrySimulation();
+                }
+            }, 1500);
+
+            window.addEventListener('resize', drawGostChart);
+        };
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('realTimeClock').textContent = now.toTimeString().split(' ')[0];
+        }
+
+        // ============================================================================
+        // 3. ФИЗИЧЕСКАЯ МОДЕЛЬ И ГЕНЕРАТОР СЛУЧАЙНЫХ ФЛУКТУАЦИЙ
+        // ============================================================================
+        function stepTelemetrySimulation() {
+            // Случайные колебания инсоляции
+            if (state.randomStressMode) {
+                state.insolationWm2 = Math.max(50, Math.min(1040, state.insolationWm2 + Math.round((Math.random() - 0.48) * 160)));
+            } else {
+                const deltaE = Math.round((Math.random() - 0.5) * 28);
+                state.insolationWm2 = Math.max(0, Math.min(1050, state.insolationWm2 + deltaE));
+            }
+            document.getElementById('insolationSlider').value = state.insolationWm2;
+
+            // Автоматическое регулирование мощности ТОТЭ (G1) в режиме АВТО-ИИ
+            if (state.sofcMode === 'auto') {
+                const approxLoad = state.consumers.reduce((acc, c) => acc + (c.active ? c.currentKw : 0), 0);
+                const approxPv = (state.insolationWm2 / 1000) * 3.0 * (1 + state.albedo * 0.65);
+                let target = Math.max(1.1, Math.min(4.8, (approxLoad - approxPv) + 1.9));
+                if (state.socPercent < 30) target = Math.min(4.9, target + 1.1);
+                if (state.socPercent > 94) target = Math.max(0.8, target - 1.0);
+                state.sofcSetpointKw = +(state.sofcSetpointKw * 0.72 + target * 0.28).toFixed(2);
+                document.getElementById('sofcSlider').value = state.sofcSetpointKw;
+            }
+
+            recalculateBalanceAndRender(true);
+        }
+
+        function recalculateBalanceAndRender(recordHistory = false) {
+            // 1. Расчет нагрузки подключенных потребителей RN1–RN7 со случайным микро-шумом
+            let sumLoad = 0;
+            let activeCount = 0;
+            state.consumers.forEach(c => {
+                if (c.active) {
+                    activeCount++;
+                    let basePower = c.nominalKw;
+                    if (c.code === 'RN1') {
+                        basePower = c.postsActive * 0.24; // 240 Вт на каждый активный пост зарядки СИМ
+                    }
+                    const noise = (Math.random() - 0.5) * 0.06 * basePower;
+                    c.currentKw = Math.max(0.04, +(basePower + noise).toFixed(2));
+                    sumLoad += c.currentKw;
+                } else {
+                    c.currentKw = 0.00;
+                }
+            });
+            state.totalLoadKw = +sumLoad.toFixed(2);
+
+            // 2. Расчет выработки Бифасиальной СЭС (GB1): Фронт + Тыл (с учетом альбедо α)
+            const insFactor = state.insolationWm2 / 1000;
+            const pvNoise = insFactor > 0.03 ? (Math.random() - 0.5) * 0.05 : 0;
+            state.pvFrontKw = Math.max(0, +(2.98 * insFactor + pvNoise).toFixed(2));
+            // Бифасиальный прирост тыльной стороны зависит от альбедо поверхности (от +10% на асфальте до +37% на снегу Казани)
+            const rearRatio = state.albedo * 0.44;
+            state.pvRearKw = +(state.pvFrontKw * rearRatio).toFixed(2);
+            state.pvTotalKw = +(state.pvFrontKw + state.pvRearKw).toFixed(2);
+
+            // 3. Расчет генератора ТОТЭ (G1) и теплообменника когенерации (E1)
+            const sofcNoise = (Math.random() - 0.5) * 0.07;
+            state.sofcPowerKw = Math.max(0.5, Math.min(5.0, +(state.sofcSetpointKw + sofcNoise).toFixed(2)));
+            state.sofcThermalKw = +(state.sofcPowerKw * 0.58).toFixed(2);
+            state.sofcStackTempC = Math.round(742 + state.sofcPowerKw * 7.2 + (Math.random() - 0.5) * 3);
+            state.sofcEffPercent = +(60.2 + (1 - Math.abs(state.sofcPowerKw - 3.0) / 4.5) * 1.6 + (Math.random() - 0.5) * 0.2).toFixed(1);
+            state.sofcGasFlowM3h = +(state.sofcPowerKw * 0.168).toFixed(2);
+
+            // 4. Суммарная выработка и чистый баланс на шине UZ1 (с учетом КПД инвертора 97.8%)
+            state.totalGenKw = +(state.sofcPowerKw + state.pvTotalKw).toFixed(2);
+            const usableGenKw = +(state.totalGenKw * state.inverterEff).toFixed(2);
+            state.invLossKw = +(state.totalGenKw - usableGenKw).toFixed(2);
+            state.netBalanceKw = +(usableGenKw - state.totalLoadKw).toFixed(2);
+
+            // 5. Напряжение шины DC, ток заряда/разряда и динамика SoC накопителя GB2
+            state.dcBusVolt = +(48.0 + (state.socPercent / 100) * 3.2 + state.netBalanceKw * 0.12).toFixed(1);
+            state.batteryCurrentA = +((state.netBalanceKw * 1000) / state.dcBusVolt).toFixed(1);
+
+            if (recordHistory) {
+                const socStep = (state.netBalanceKw / state.batteryCapKwh) * 0.42;
+                state.socPercent = Math.max(15.0, Math.min(100.0, +(state.socPercent + socStep).toFixed(1)));
+                document.getElementById('manualSocSlider').value = Math.round(state.socPercent);
+
+                // Восстановление заряда суперконденсаторов C1
+                if (state.supercapPercent < 98.4) {
+                    state.supercapPercent = Math.min(99.2, +(state.supercapPercent + 2.3).toFixed(1));
+                } else {
+                    state.supercapPercent = +(98.4 + (Math.random() - 0.5) * 0.6).toFixed(1);
+                }
+
+                // Термостатирование АКБ теплом когенерации E1
+                state.batteryTempC = +(22.0 + (state.ambientTempC * 0.02) + (Math.random() - 0.5) * 0.2).toFixed(1);
+
+                // Запись в историю графика
+                state.history.time.push(new Date().toTimeString().split(' ')[0]);
+                state.history.totalGen.push(state.totalGenKw);
+                state.history.sofcGen.push(state.sofcPowerKw);
+                state.history.totalLoad.push(state.totalLoadKw);
+
+                if (state.history.time.length > 25) {
+                    state.history.time.shift();
+                    state.history.totalGen.shift();
+                    state.history.sofcGen.shift();
+                    state.history.totalLoad.shift();
+                }
+
+                if (Math.random() < 0.20) {
+                    pushPeriodicGostLog();
+                }
+            }
+
+            updateAllGostUI(activeCount);
+            drawGostChart();
+        }
+
+        // ============================================================================
+        // 4. ОБНОВЛЕНИЕ ВСЕХ ЭЛЕМЕНТОВ ИНТЕРФЕЙСА, МНЕМОСХЕМЫ И РАСЧЕТА ВРЕМЕНИ АКБ
+        // ============================================================================
+        function updateAllGostUI(activeCount) {
+            // Погода в шапке
+            const tSign = state.ambientTempC > 0 ? '+' : '';
+            document.getElementById('headerWeatherText').textContent = `${tSign}${state.ambientTempC.toFixed(1)}°C | Ветер ${state.windSpeedMs} м/с`;
+
+            // КИП-1: Выработка
+            document.getElementById('kpiTotalGen').textContent = state.totalGenKw.toFixed(2);
+            const g1Share = state.totalGenKw > 0 ? Math.round((state.sofcPowerKw / state.totalGenKw) * 100) : 50;
+            const gb1Share = 100 - g1Share;
+            document.getElementById('kpiGenSplitRatio').textContent = `G1: ${g1Share}% | GB1: ${gb1Share}%`;
+            document.getElementById('barSofcShare').style.width = `${g1Share}%`;
+            document.getElementById('barSolarShare').style.width = `${gb1Share}%`;
+            document.getElementById('kpiSofcVal').textContent = `${state.sofcPowerKw.toFixed(2)} кВт`;
+            document.getElementById('kpiSolarVal').textContent = `${state.pvTotalKw.toFixed(2)} кВт`;
+
+            // КИП-2: Потребление
+            document.getElementById('kpiTotalLoad').textContent = state.totalLoadKw.toFixed(2);
+            document.getElementById('kpiActiveCountBadge').textContent = `${activeCount} ИЗ 7 В РАБОТЕ`;
+            document.getElementById('barLoadLevel').style.width = `${Math.min(100, Math.round((state.totalLoadKw / 6.8) * 100))}%`;
+            document.getElementById('kpiInvLoss').textContent = `${state.invLossKw.toFixed(2)} кВт`;
+
+            // КИП-3: Баланс мощности UZ1
+            const netSign = state.netBalanceKw >= 0 ? '+' : '';
+            const curSign = state.batteryCurrentA >= 0 ? '+' : '';
+            const netEl = document.getElementById('kpiNetBalance');
+            const balBadge = document.getElementById('kpiBalanceBadge');
+
+            netEl.textContent = `${netSign}${state.netBalanceKw.toFixed(2)}`;
+            document.getElementById('kpiBusVoltage').textContent = `${state.dcBusVolt.toFixed(1)} В`;
+            document.getElementById('kpiBatteryCurrent').textContent = `${curSign}${state.batteryCurrentA.toFixed(1)} А`;
+
+            if (state.netBalanceKw >= 0.04) {
+                netEl.className = 'text-2xl sm:text-3xl font-extrabold font-mono text-green-800';
+                balBadge.textContent = 'ПРОФИЦИТ (ЗАРЯД)';
+                balBadge.className = 'text-[11px] font-mono font-bold px-1.5 py-0.5 bg-green-100 text-green-900 border border-green-700';
+            } else if (state.netBalanceKw <= -0.04) {
+                netEl.className = 'text-2xl sm:text-3xl font-extrabold font-mono text-red-800';
+                balBadge.textContent = 'ДЕФИЦИТ (РАЗРЯД)';
+                balBadge.className = 'text-[11px] font-mono font-bold px-1.5 py-0.5 bg-red-100 text-red-900 border border-red-700';
+            } else {
+                netEl.className = 'text-2xl sm:text-3xl font-extrabold font-mono text-blue-800';
+                balBadge.textContent = 'БАЛАНС ШИНЫ';
+                balBadge.className = 'text-[11px] font-mono font-bold px-1.5 py-0.5 bg-blue-100 text-blue-900 border border-blue-700';
+            }
+
+            // КИП-4 и Узел GB2: Расчет времени заряда / автономного хода аккумулятора
+            const currentKwh = +((state.socPercent / 100) * state.batteryCapKwh).toFixed(2);
+            const minReserveKwh = state.batteryCapKwh * 0.15; // 15% порог = 3.6 кВт·ч
+            const usableKwhAbove15 = Math.max(0, currentKwh - minReserveKwh);
+            const autonomousFallbackHrs = usableKwhAbove15 / Math.max(0.4, state.totalLoadKw);
+
+            document.getElementById('kpiSocPercent').textContent = `${state.socPercent.toFixed(1)}%`;
+            document.getElementById('kpiSocKwh').textContent = `(${currentKwh.toFixed(2)} кВт·ч)`;
+            document.getElementById('gb2SocText').textContent = `${state.socPercent.toFixed(1)}% (${currentKwh.toFixed(2)} кВт·ч)`;
+            document.getElementById('gb2SocBar').style.width = `${state.socPercent}%`;
+            document.getElementById('gb2CurrentVal').textContent = `${curSign}${state.batteryCurrentA.toFixed(1)} А`;
+            document.getElementById('gb2SupercapVal').textContent = `${state.supercapPercent.toFixed(1)}%`;
+            document.getElementById('gb2TempVal').textContent = `+${state.batteryTempC.toFixed(1)} °C`;
+            document.getElementById('gb2CalcSub').textContent = `Авт. ход без генерации (до 15%): ${formatGostHours(autonomousFallbackHrs)}`;
+
+            if (state.netBalanceKw >= 0.04) {
+                const kwhToFull = Math.max(0, state.batteryCapKwh - currentKwh);
+                const hrsToFull = kwhToFull / state.netBalanceKw;
+                const timeStr = state.socPercent >= 99.5 ? 'ЗАРЯЖЕН (100%)' : formatGostHours(hrsToFull);
+
+                document.getElementById('kpiTimeLabel').textContent = 'Время до 100% заряда:';
+                document.getElementById('kpiTimeValue').textContent = timeStr;
+                document.getElementById('kpiTimeValue').className = 'font-extrabold text-green-800 bg-green-50 px-1.5 py-0.5 border border-green-700';
+
+                document.getElementById('gb2CalcTitle').textContent = 'Время до полного заряда (100%):';
+                document.getElementById('gb2CalcTime').textContent = timeStr;
+                document.getElementById('gb2CalcTime').className = 'text-xl font-extrabold text-green-800';
+                document.getElementById('gb2StateBadge').textContent = 'ЗАРЯД СНЭ';
+                document.getElementById('gb2StateBadge').className = 'text-[10px] font-mono font-bold px-1.5 py-0.5 bg-green-100 text-green-900 border border-green-700';
+            } else if (state.netBalanceKw <= -0.04) {
+                const hrsToEmpty = usableKwhAbove15 / Math.abs(state.netBalanceKw);
+                const timeStr = formatGostHours(hrsToEmpty);
+
+                document.getElementById('kpiTimeLabel').textContent = 'Резерв хода (до 15%):';
+                document.getElementById('kpiTimeValue').textContent = timeStr;
+                document.getElementById('kpiTimeValue').className = 'font-extrabold text-red-800 bg-red-50 px-1.5 py-0.5 border border-red-700';
+
+                document.getElementById('gb2CalcTitle').textContent = 'Расчетный резерв автономного хода (до 15%):';
+                document.getElementById('gb2CalcTime').textContent = timeStr;
+                document.getElementById('gb2CalcTime').className = 'text-xl font-extrabold text-red-800';
+                document.getElementById('gb2StateBadge').textContent = 'РАЗРЯД (ПИТАНИЕ)';
+                document.getElementById('gb2StateBadge').className = 'text-[10px] font-mono font-bold px-1.5 py-0.5 bg-red-100 text-red-900 border border-red-700';
+            } else {
+                const timeStr = formatGostHours(autonomousFallbackHrs);
+                document.getElementById('kpiTimeLabel').textContent = 'Автономный запас:';
+                document.getElementById('kpiTimeValue').textContent = timeStr;
+                document.getElementById('gb2CalcTitle').textContent = 'Буферное удержание (Резерв хода):';
+                document.getElementById('gb2CalcTime').textContent = timeStr;
+            }
+
+            // Панель G1 (ТОТЭ)
+            document.getElementById('sofcElecVal').textContent = state.sofcPowerKw.toFixed(2);
+            document.getElementById('sofcThermVal').textContent = state.sofcThermalKw.toFixed(2);
+            document.getElementById('sofcSetpointText').textContent = `Уставка: ${state.sofcSetpointKw.toFixed(2)} кВт`;
+            document.getElementById('sofcSliderLabel').textContent = `${state.sofcSetpointKw.toFixed(2)} кВт`;
+            document.getElementById('sofcStackTemp').textContent = `${state.sofcStackTempC} °C`;
+            document.getElementById('sofcElecEff').textContent = `${state.sofcEffPercent.toFixed(1)} %`;
+            document.getElementById('sofcGasFlow').textContent = `${state.sofcGasFlowM3h.toFixed(2)} м³/ч`;
+            const heatBat = +(state.sofcThermalKw * 0.25).toFixed(2);
+            const heatBench = +(state.sofcThermalKw - heatBat).toFixed(2);
+            document.getElementById('sofcHeatSplit').textContent = `${heatBat} / ${heatBench} кВт_т`;
+
+            // Панель GB1 (Бифасиальная СЭС)
+            document.getElementById('pvFrontVal').textContent = state.pvFrontKw.toFixed(2);
+            document.getElementById('pvRearVal').textContent = `+${state.pvRearKw.toFixed(2)}`;
+            document.getElementById('pvTotalVal').textContent = state.pvTotalKw.toFixed(2);
+            const rearBonusPct = state.pvFrontKw > 0.05 ? Math.round((state.pvRearKw / state.pvFrontKw) * 100) : Math.round(state.albedo * 44);
+            document.getElementById('bifacialGainTag').textContent = `ПРИРОСТ ТЫЛА: +${rearBonusPct}%`;
+            document.getElementById('insolationLabel').textContent = `${state.insolationWm2} Вт/м²`;
+
+            let surfaceLabel = 'Асфальт / Грунт';
+            if (state.albedo >= 0.72) surfaceLabel = 'Свежий снег Казани';
+            else if (state.albedo >= 0.48) surfaceLabel = 'Белый бетон / Камень';
+            else if (state.albedo >= 0.28) surfaceLabel = 'Светлая плитка / Вода';
+            document.getElementById('albedoDescText').textContent = `${state.albedo.toFixed(2)} (${surfaceLabel})`;
+
+            // Обновление SVG-мнемосхемы по ГОСТ 2.701
+            const iSolar = ((state.pvTotalKw * 1000) / state.dcBusVolt).toFixed(1);
+            const iSofc = ((state.sofcPowerKw * 1000) / state.dcBusVolt).toFixed(1);
+            document.getElementById('svgLineSolarText').textContent = `${iSolar}А | ${state.pvTotalKw.toFixed(2)}кВт`;
+            document.getElementById('svgLineSofcText').textContent = `${iSofc}А | ${state.sofcPowerKw.toFixed(2)}кВт`;
+            document.getElementById('svgLineLoadText').textContent = `~230В | ${state.totalLoadKw.toFixed(2)}кВт`;
+            document.getElementById('svgLineBatText').textContent = `${curSign}${state.batteryCurrentA.toFixed(1)}А | ${state.netBalanceKw >= 0 ? 'ЗАРЯД' : 'РАЗРЯД'}`;
+            document.getElementById('svgThermalVal').textContent = `${state.sofcThermalKw.toFixed(2)} кВт_т`;
+
+            document.getElementById('svgAlbedoCode').textContent = `α=${state.albedo.toFixed(2)}`;
+            document.getElementById('svgPvFront').textContent = `${state.pvFrontKw.toFixed(2)} кВт`;
+            document.getElementById('svgPvRear').textContent = `+${state.pvRearKw.toFixed(2)} кВт`;
+            document.getElementById('svgPvSum').textContent = `${state.pvTotalKw.toFixed(2)} кВт`;
+            document.getElementById('svgInsolation').textContent = `E=${state.insolationWm2} Вт/м²`;
+
+            document.getElementById('svgSofcTemp').textContent = `${state.sofcStackTempC} °C`;
+            document.getElementById('svgSofcEff').textContent = `${state.sofcEffPercent.toFixed(1)}%`;
+            document.getElementById('svgSofcHeat').textContent = `${state.sofcThermalKw.toFixed(2)} кВт_т`;
+            document.getElementById('svgSofcPower').textContent = `${state.sofcPowerKw.toFixed(2)} кВт`;
+            document.getElementById('svgGasFlow').textContent = `Qг=${state.sofcGasFlowM3h.toFixed(2)} м³/ч`;
+
+            document.getElementById('svgUzNet').textContent = `${netSign}${state.netBalanceKw.toFixed(2)} кВт`;
+            document.getElementById('svgUzNet').setAttribute('fill', state.netBalanceKw >= 0 ? '#15803D' : '#B91C1C');
+            document.getElementById('svgUzVolt').textContent = `U_dc = ${state.dcBusVolt.toFixed(1)} В | η = 97.8%`;
+
+            document.getElementById('svgRnCount').textContent = `${activeCount}/7 ВКЛ`;
+            const rn1 = state.consumers.find(c => c.code === 'RN1');
+            document.getElementById('svgSimPosts').textContent = rn1 && rn1.active ? `${rn1.postsActive} из 8` : 'ОТКЛ';
+            document.getElementById('svgLoadSum').textContent = `${state.totalLoadKw.toFixed(2)} кВт`;
+
+            document.getElementById('svgSocVal').textContent = `${state.socPercent.toFixed(1)}%`;
+            document.getElementById('svgScapVal').textContent = `${state.supercapPercent.toFixed(1)}%`;
+            document.getElementById('svgBatTemp').textContent = `+${state.batteryTempC.toFixed(1)} °C`;
+            document.getElementById('svgBatFooter').textContent = `РЕЖИМ: ${state.netBalanceKw >= 0 ? 'ЗАРЯД' : 'РАЗРЯД'} (${netSign}${state.netBalanceKw.toFixed(2)} кВт)`;
+
+            // Управление направлением анимации линий SVG
+            const svgFlowSolar = document.getElementById('svgFlowSolar');
+            svgFlowSolar.setAttribute('class', state.pvTotalKw > 0.05 ? 'gost-flow-forward' : 'gost-flow-stopped');
+
+            const svgFlowBattery = document.getElementById('svgFlowBattery');
+            if (Math.abs(state.netBalanceKw) < 0.04) {
+                svgFlowBattery.setAttribute('class', 'gost-flow-stopped');
+            } else if (state.netBalanceKw > 0) {
+                svgFlowBattery.setAttribute('class', 'gost-flow-forward');
+                svgFlowBattery.setAttribute('stroke', '#1D4ED8');
+            } else {
+                svgFlowBattery.setAttribute('class', 'gost-flow-reverse');
+                svgFlowBattery.setAttribute('stroke', '#B45309');
+            }
+
+            // Технико-экономические показатели (КИУМ / ESG)
+            const totalChpEff = Math.min(89.4, +(state.sofcEffPercent + 27.2).toFixed(1));
+            document.getElementById('esgChpEff').textContent = `${totalChpEff} %`;
+            document.getElementById('esgCo2Val').textContent = `${(state.totalGenKw * 7.25).toFixed(1)} кг/сут`;
+            const fuelSavePct = Math.min(68.0, Math.max(24.0, +(32.0 + (state.pvTotalKw / Math.max(1, state.totalGenKw)) * 45).toFixed(1)));
+            document.getElementById('esgFuelSave').textContent = `${fuelSavePct} %`;
+
+            // Обновление значений мощности и долей в таблице потребителей RN1–RN7
+            state.consumers.forEach(c => {
+                const kwCell = document.getElementById(`cell_kw_${c.code}`);
+                const shareCell = document.getElementById(`cell_share_${c.code}`);
+                if (kwCell && shareCell) {
+                    kwCell.textContent = `${c.currentKw.toFixed(2)} кВт`;
+                    const sharePct = state.totalLoadKw > 0 && c.active ? Math.round((c.currentKw / state.totalLoadKw) * 100) : 0;
+                    shareCell.textContent = `${sharePct}%`;
+                }
+            });
+            document.getElementById('tableTotalLoadKw').textContent = `${state.totalLoadKw.toFixed(2)} кВт`;
+            document.getElementById('tableActiveSummary').textContent = `${activeCount} из 7 ВКЛ`;
+        }
+
+        function formatGostHours(hrs) {
+            if (!isFinite(hrs) || hrs > 72) return '> 72 ч';
+            const totalMin = Math.max(1, Math.round(hrs * 60));
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            if (h === 0) return `${m} мин`;
+            return `${h} ч ${m} мин`;
+        }
+
+        // ============================================================================
+        // 5. ВЕДОМОСТЬ ПОДКЛЮЧЕННЫХ ПОТРЕБИТЕЛЕЙ RN1–RN7 (ТАБЛИЦА ПО ГОСТ)
+        // ============================================================================
+        function renderConsumersTable() {
+            const tbody = document.getElementById('consumersTableBody');
+            tbody.innerHTML = '';
+
+            state.consumers.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.className = c.active ? 'bg-white hover:bg-slate-50' : 'bg-slate-100 text-slate-400';
+
+                let catBadge = 'bg-slate-100 text-slate-800 border-slate-500';
+                if (c.catLevel === 1) catBadge = 'bg-red-50 text-red-900 border-red-800 font-bold';
+                else if (c.catLevel === 2) catBadge = 'bg-blue-50 text-blue-900 border-blue-800 font-semibold';
+
+                let extraControlHtml = '';
+                if (c.code === 'RN1') {
+                    extraControlHtml = `
+                        <div class="mt-1 flex items-center gap-1.5 text-[11px] text-blue-900 font-semibold no-print">
+                            <span>Занято постов СИМ: <b>${c.postsActive} из ${c.postsMax}</b></span>
+                            <button onclick="changeSimPosts(-1)" class="px-1.5 py-0 bg-slate-200 hover:bg-slate-300 border border-slate-700 text-slate-950 font-bold" title="Уменьшить число самокатов">[-]</button>
+                            <button onclick="changeSimPosts(1)" class="px-1.5 py-0 bg-slate-200 hover:bg-slate-300 border border-slate-700 text-slate-950 font-bold" title="Увеличить число самокатов">[+]</button>
+                        </div>
+                    `;
+                }
+
+                const sharePct = state.totalLoadKw > 0 && c.active ? Math.round((c.currentKw / state.totalLoadKw) * 100) : 0;
+
+                tr.innerHTML = `
+                    <td class="py-2 px-2.5 text-center font-bold text-slate-950">${c.code}</td>
+                    <td class="py-2 px-3">
+                        <div class="font-semibold ${c.active ? 'text-slate-950' : 'text-slate-500'}">${c.name}</div>
+                        ${extraControlHtml}
+                    </td>
+                    <td class="py-2 px-2.5 text-center">
+                        <span class="px-1.5 py-0.5 text-[10px] border ${catBadge}">${c.category}</span>
+                    </td>
+                    <td id="cell_kw_${c.code}" class="py-2 px-2.5 text-right font-bold ${c.active ? 'text-slate-950' : 'text-slate-400'}">
+                        ${c.currentKw.toFixed(2)} кВт
+                    </td>
+                    <td id="cell_share_${c.code}" class="py-2 px-2 text-right text-slate-700">
+                        ${sharePct}%
+                    </td>
+                    <td class="py-2 px-2.5 text-center no-print">
+                        <button onclick="toggleConsumer('${c.code}')" class="w-24 py-1 text-[11px] font-mono font-bold border border-slate-900 transition ${
+                            c.active
+                                ? 'bg-green-700 hover:bg-green-800 text-white'
+                                : 'bg-slate-200 hover:bg-slate-300 text-slate-800'
+                        }">
+                            ${c.active ? '[ ВКЛ ]' : '[ ОТКЛ ]'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleConsumer(code) {
+            const c = state.consumers.find(item => item.code === code);
+            if (!c) return;
+
+            if (c.catLevel === 1 && c.active) {
+                showGostToast(`ОТКАЗ БЛОКИРОВКИ ПУЭ: Узел ${c.code} относится к I категории надежности и не подлежит отключению!`, 'red');
+                addGostLog('КОД-305', `Блокировка отключения узла ${c.code} (I категория надежности ПУЭ).`, 'red');
+                return;
+            }
+
+            c.active = !c.active;
+            renderConsumersTable();
+            recalculateBalanceAndRender(true);
+
+            if (c.active && c.nominalKw >= 1.0) {
+                state.supercapPercent = Math.max(90.5, +(state.supercapPercent - 3.6).toFixed(1));
+                addGostLog('КОД-210', `Включен узел ${c.code}. Пусковой ток скомпенсирован буфером ионисторов C1.`, 'blue');
+            } else {
+                addGostLog('КОД-202', `Оперативное переключение: узел ${c.code} переведен в состояние [${c.active ? 'ВКЛ' : 'ОТКЛ'}].`, 'amber');
+            }
+        }
+
+        function changeSimPosts(delta) {
+            const rn1 = state.consumers.find(c => c.code === 'RN1');
+            if (!rn1) return;
+            rn1.postsActive = Math.max(0, Math.min(rn1.postsMax, rn1.postsActive + delta));
+            rn1.active = rn1.postsActive > 0;
+            renderConsumersTable();
+            recalculateBalanceAndRender(true);
+            addGostLog('КОД-208', `Узел RN1 (Зарядная станция СИМ): активно постов ${rn1.postsActive} из ${rn1.postsMax}.`, 'blue');
+        }
+
+        function turnOnAllConsumers() {
+            state.consumers.forEach(c => {
+                c.active = true;
+                if (c.code === 'RN1' && c.postsActive === 0) c.postsActive = 5;
+            });
+            renderConsumersTable();
+            recalculateBalanceAndRender(true);
+            showGostToast('Все потребители RN1–RN7 введены в работу.', 'green');
+            addGostLog('КОД-200', 'Групповая команда: включены все узлы нагрузки RN1–RN7.', 'green');
+        }
+
+        function activateEcoLoadShedding() {
+            state.consumers.forEach(c => {
+                c.active = c.catLevel < 3; // Отключаем III категорию ПУЭ
+            });
+            renderConsumersTable();
+            recalculateBalanceAndRender(true);
+            showGostToast('Активирован ЭКО-режим по ГОСТ: потребители III категории ПУЭ (RN1, RN5, RN6) отключены для заряда СНЭ.', 'amber');
+            addGostLog('КОД-220', 'Разгрузка шины UZ1: отключены потребители III категории надежности ПУЭ.', 'amber');
+        }
+
+        // ============================================================================
+        // 6. ОБРАБОТЧИКИ ПУЛЬТА УПРАВЛЕНИЯ И СЦЕНАРИЕВ ПОГОДЫ КАЗАНИ
+        // ============================================================================
+        function handleLocationChange(siteKey) {
+            const site = KAZAN_SITES[siteKey];
+            if (!site) return;
+            state.siteKey = siteKey;
+            state.albedo = site.albedo;
+            state.insolationWm2 = site.insolation;
+            state.ambientTempC = site.tempC;
+            state.sofcSetpointKw = site.sofcSet;
+
+            const rn1 = state.consumers.find(c => c.code === 'RN1');
+            if (rn1) rn1.postsActive = site.simPosts;
+
+            document.getElementById('coordDisplay').textContent = site.coords;
+            document.getElementById('albedoSlider').value = state.albedo;
+            document.getElementById('insolationSlider').value = state.insolationWm2;
+            document.getElementById('sofcSlider').value = state.sofcSetpointKw;
+
+            renderConsumersTable();
+            recalculateBalanceAndRender(true);
+            showGostToast(`Переключен канал телеметрии: ${site.name} (${site.albedoType})`, 'blue');
+            addGostLog('КОД-110', `Переключение АСУ ТП на объект: ${site.name}.`, 'blue');
+        }
+
+        function setSofcMode(mode) {
+            state.sofcMode = mode;
+            ['auto', 'nominal', 'boost', 'standby'].forEach(m => {
+                const btn = document.getElementById(`btnSofc_${m}`);
+                if (!btn) return;
+                btn.className = (m === mode)
+                    ? 'py-1.5 border border-slate-900 bg-blue-800 text-white transition'
+                    : 'py-1.5 border border-slate-600 bg-slate-100 hover:bg-slate-200 text-slate-900 transition';
+            });
+
+            const badge = document.getElementById('sofcModeBadge');
+            if (mode === 'auto') {
+                badge.textContent = 'РЕЖИМ: АВТО-ИИ';
+                addGostLog('КОД-140', 'Генератор ТОТЭ (G1) переведен в режим автоматического следования за нагрузкой.', 'green');
+            } else if (mode === 'nominal') {
+                state.sofcSetpointKw = 3.00;
+                badge.textContent = 'РЕЖИМ: НОМИНАЛ (3.0 кВт)';
+                addGostLog('КОД-141', 'Генератор ТОТЭ (G1): установлена номинальная мощность 3.00 кВт (КПД 61.5%).', 'blue');
+            } else if (mode === 'boost') {
+                state.sofcSetpointKw = 4.80;
+                badge.textContent = 'РЕЖИМ: ФОРСАЖ (4.8 кВт)';
+                addGostLog('КОД-142', 'Генератор ТОТЭ (G1): активирован режим ФОРСАЖ (4.80 кВт эл. + 2.78 кВт_т тепла).', 'amber');
+            } else if (mode === 'standby') {
+                state.sofcSetpointKw = 0.70;
+                badge.textContent = 'РЕЖИМ: ГОРЯЧИЙ РЕЗЕРВ';
+                addGostLog('КОД-143', 'Генератор ТОТЭ (G1) переведен в горячий резерв (0.70 кВт, поддержание T=745°C).', 'amber');
+            }
+            document.getElementById('sofcSlider').value = state.sofcSetpointKw;
+            recalculateBalanceAndRender(true);
+        }
+
+        function handleSofcManualSlider(val) {
+            state.sofcMode = 'manual';
+            state.sofcSetpointKw = parseFloat(val);
+            document.getElementById('sofcModeBadge').textContent = 'РЕЖИМ: РУЧНОЙ ЗАДАТЧИК';
+            ['auto', 'nominal', 'boost', 'standby'].forEach(m => {
+                const btn = document.getElementById(`btnSofc_${m}`);
+                if (btn) btn.className = 'py-1.5 border border-slate-600 bg-slate-100 hover:bg-slate-200 text-slate-900 transition';
+            });
+            recalculateBalanceAndRender(false);
+        }
+
+        function handleAlbedoSlider(val) {
+            state.albedo = parseFloat(val);
+            document.getElementById('albedoSlider').value = state.albedo;
+            recalculateBalanceAndRender(false);
+        }
+
+        function handleInsolationSlider(val) {
+            state.insolationWm2 = parseInt(val, 10);
+            document.getElementById('insolationSlider').value = state.insolationWm2;
+            recalculateBalanceAndRender(false);
+        }
+
+        function handleManualSocSlider(val) {
+            state.socPercent = parseFloat(val);
+            recalculateBalanceAndRender(false);
+        }
+
+        function applyScenario(key) {
+            state.randomStressMode = false;
+            document.querySelectorAll('.scen-btn').forEach(b => {
+                b.className = 'scen-btn px-2.5 py-1 text-[11px] font-mono font-semibold bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-600 transition';
+            });
+            const activeBtn = document.getElementById(`scen_${key}`);
+            if (activeBtn) {
+                activeBtn.className = 'scen-btn px-2.5 py-1 text-[11px] font-mono font-bold bg-blue-800 text-white border border-slate-900 transition';
+            }
+
+            if (key === 'sunny_noon') {
+                state.ambientTempC = 24.0;
+                state.insolationWm2 = 950;
+                state.albedo = 0.35;
+                state.sofcSetpointKw = 2.40;
+                state.consumers.forEach(c => c.active = c.code !== 'RN5');
+                showGostToast('Испытательный режим №1: «Ясный полдень (+24°C)». Высокая выработка бифасиальной СЭС GB1, интенсивный заряд СНЭ.', 'green');
+                addGostLog('КОД-401', 'Загружен профиль испытаний №1: Ясный полдень (+24°C, E=950 Вт/м²).', 'green');
+            } else if (key === 'winter_snow') {
+                state.ambientTempC = -14.0;
+                state.insolationWm2 = 520;
+                state.albedo = 0.85; // Свежий снег Казани
+                state.sofcSetpointKw = 4.50;
+                state.consumers.forEach(c => c.active = true);
+                showGostToast('Испытательный режим №2: «Зима в Казани (-14°C)». Альбедо снега 0.85 дает +37% тыльной мощности GB1, когенерация E1 греет АКБ и скамейки RN5!', 'amber');
+                addGostLog('КОД-402', 'Загружен профиль №2: Зима (-14°C, Снег α=0.85). Включен обогрев скамеек RN5 и СНЭ от теплообменника E1.', 'amber');
+            } else if (key === 'night_peak') {
+                state.ambientTempC = 12.0;
+                state.insolationWm2 = 0;
+                state.albedo = 0.30;
+                state.sofcSetpointKw = 3.20;
+                state.consumers.forEach(c => c.active = true);
+                const rn1 = state.consumers.find(c => c.code === 'RN1');
+                if (rn1) rn1.postsActive = 8;
+                showGostToast('Испытательный режим №3: «Ночной пик нагрузки». СЭС GB1 = 0 кВт, пик покрывается совместно генератором ТОТЭ G1 и накопителем GB2.', 'blue');
+                addGostLog('КОД-403', 'Загружен профиль №3: Ночной пик нагрузки (E=0 Вт/м², 8 постов СИМ). Совместная работа G1 + GB2.', 'blue');
+            } else if (key === 'cloudy_rain') {
+                state.ambientTempC = 11.0;
+                state.insolationWm2 = 180;
+                state.albedo = 0.25;
+                state.sofcSetpointKw = 3.60;
+                state.consumers.forEach(c => c.active = c.code !== 'RN5');
+                showGostToast('Испытательный режим №4: «Пасмурно / Дождь (+11°C)». Снижение выработки СЭС автоматически компенсируется ростом мощности ТОТЭ G1.', 'blue');
+                addGostLog('КОД-404', 'Загружен профиль №4: Пасмурно / Дождь (+11°C). Автоматическая стабилизация шины UZ1.', 'blue');
+            } else if (key === 'random_stress') {
+                state.randomStressMode = true;
+                triggerRandomImpulse();
+                showGostToast('Испытательный режим №5: Включен генератор широкополосных случайных возмущений среды и нагрузки.', 'green');
+                addGostLog('КОД-405', 'Включен динамический стресс-тест со случайными возмущениями каждые 1.5с.', 'green');
+            }
+
+            document.getElementById('albedoSlider').value = state.albedo;
+            document.getElementById('insolationSlider').value = state.insolationWm2;
+            document.getElementById('sofcSlider').value = state.sofcSetpointKw;
+            renderConsumersTable();
+            recalculateBalanceAndRender(true);
+        }
+
+        function triggerRandomImpulse() {
+            state.insolationWm2 = Math.floor(120 + Math.random() * 890);
+            state.albedo = +(0.16 + Math.random() * 0.68).toFixed(2);
+            state.sofcSetpointKw = +(1.6 + Math.random() * 3.2).toFixed(2);
+            state.consumers.forEach(c => {
+                if (c.catLevel > 1) {
+                    c.active = Math.random() > 0.28;
+                }
+            });
+            document.getElementById('albedoSlider').value = state.albedo;
+            document.getElementById('insolationSlider').value = state.insolationWm2;
+            document.getElementById('sofcSlider').value = state.sofcSetpointKw;
+            renderConsumersTable();
+            recalculateBalanceAndRender(true);
+            showGostToast('Выполнен случайный импульсный сброс/наброс параметров генерации и нагрузки.', 'blue');
+            addGostLog('КОД-310', 'Случайный импульс: выполнен пересчет энергетического баланса по ГОСТ.', 'blue');
+        }
+
+        function triggerInrushCurrentTest() {
+            state.supercapPercent = 84.6;
+            recalculateBalanceAndRender(false);
+            showGostToast('ИСПЫТАНИЕ БУФЕРА C1: Бросок пускового тока (48.5 А, t=18 мс) полностью погашен блоком ионисторов! Ток ячеек LiFePO4 без перегрузки.', 'amber');
+            addGostLog('КОД-315', 'Тест пускового тока (48.5 А): импульс поглощен ионисторным буфером C1 (разряд до 84.6%).', 'amber');
+        }
+
+        function toggleSimulation() {
+            state.isRunning = !state.isRunning;
+            const btn = document.getElementById('btnToggleSim');
+            const icon = document.getElementById('iconToggleSim');
+            const text = document.getElementById('textToggleSim');
+            const badge = document.getElementById('telemetryStatusBadge');
+            const statusText = document.getElementById('telemetryStatusText');
+            const dot = document.getElementById('telemetryDot');
+
+            if (state.isRunning) {
+                btn.className = 'px-2.5 py-1.5 text-xs font-mono font-bold bg-green-700 hover:bg-green-800 text-white border border-slate-900 transition flex items-center gap-1.5';
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'ПАУЗА ОПРОСА';
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 bg-green-50 border border-green-700 text-green-800 font-bold';
+                dot.className = 'w-2 h-2 bg-green-700 inline-block';
+                statusText.textContent = 'ОПРОС ДАТЧИКОВ: АКТИВЕН (T=1.5с)';
+                addGostLog('КОД-101', 'Опрос датчиков телеметрии возобновлен.', 'green');
+            } else {
+                btn.className = 'px-2.5 py-1.5 text-xs font-mono font-bold bg-amber-700 hover:bg-amber-800 text-white border border-slate-900 transition flex items-center gap-1.5';
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'ПУСК ОПРОСА';
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 bg-amber-50 border border-amber-700 text-amber-900 font-bold';
+                dot.className = 'w-2 h-2 bg-amber-700 inline-block';
+                statusText.textContent = 'ОПРОС ОСТАНОВЛЕН (ФИКСАЦИЯ ОТСЧЕТА)';
+                addGostLog('КОД-102', 'Опрос телеметрии приостановлен оператором для снятия контрольных показаний.', 'amber');
+            }
+        }
+
+        // ============================================================================
+        // 7. ЧЕРТЕЖНЫЙ ГРАФИК ПРОЦЕССОВ НА CANVAS (БЕЛАЯ МИЛЛИМЕТРОВКА ПО ГОСТ)
+        // ============================================================================
+        function drawGostChart() {
+            const canvas = document.getElementById('gostChartCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const padL = 42;
+            const padR = 16;
+            const padT = 14;
+            const padB = 24;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            // Чистый белый фон с инженерной координатной сеткой
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+
+            // Мелкая миллиметровая сетка
+            ctx.strokeStyle = '#F1F5F9';
+            ctx.lineWidth = 1;
+            for (let x = padL; x <= w - padR; x += 15) {
+                ctx.beginPath();
+                ctx.moveTo(x, padT);
+                ctx.lineTo(x, h - padB);
+                ctx.stroke();
+            }
+            for (let y = padT; y <= h - padB; y += 15) {
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(w - padR, y);
+                ctx.stroke();
+            }
+
+            // Основные опорные линии сетки (0..8 кВт)
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 1;
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#0F172A';
+
+            const maxKw = 8.0;
+            const steps = 4;
+            for (let i = 0; i <= steps; i++) {
+                const y = padT + (plotH / steps) * i;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(w - padR, y);
+                ctx.stroke();
+
+                const valKw = (maxKw - (maxKw / steps) * i).toFixed(1);
+                ctx.textAlign = 'right';
+                ctx.fillText(`${valKw}`, padL - 6, y + 3);
+            }
+
+            // Рамка области построения
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(padL, padT, plotW, plotH);
+
+            const n = state.history.time.length;
+            if (n < 2) return;
+
+            const getX = (i) => padL + (i / (n - 1)) * plotW;
+            const getY = (val) => padT + plotH - (Math.min(maxKw, Math.max(0, val)) / maxKw) * plotH;
+
+            // Метки времени по оси X
+            ctx.fillStyle = '#334155';
+            ctx.textAlign = 'center';
+            const stepX = Math.max(1, Math.floor(n / 5));
+            for (let i = 0; i < n; i += stepX) {
+                ctx.fillText(state.history.time[i], getX(i), h - 7);
+            }
+
+            function plotLine(arr, color, lineWidth = 2, dashed = false) {
+                ctx.beginPath();
+                if (dashed) ctx.setLineDash([5, 3]);
+                else ctx.setLineDash([]);
+
+                arr.forEach((v, idx) => {
+                    const x = getX(idx);
+                    const y = getY(v);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Точка на последнем замере
+                const lx = getX(arr.length - 1);
+                const ly = getY(arr[arr.length - 1]);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // 1. Кривая генерации ТОТЭ G1 (Янтарный пунктир)
+            plotLine(state.history.sofcGen, '#B45309', 1.8, true);
+            // 2. Кривая суммарной выработки G1+GB1 (Зеленый ГОСТ)
+            plotLine(state.history.totalGen, '#15803D', 2.4, false);
+            // 3. Кривая суммарной нагрузки RN1-RN7 (Красный ГОСТ)
+            plotLine(state.history.totalLoad, '#B91C1C', 2.2, false);
+        }
+
+        // ============================================================================
+        // 8. ЖУРНАЛ СООБЩЕНИЙ АСУ ТП И ПРОТОКОЛ ИСПЫТАНИЙ ПО ГОСТ
+        // ============================================================================
+        function addGostLog(code, text, tone = 'blue') {
+            const box = document.getElementById('gostLogContainer');
+            if (!box) return;
+
+            const colors = {
+                green: 'border-l-4 border-l-green-700 bg-white text-slate-900',
+                blue: 'border-l-4 border-l-blue-700 bg-white text-slate-900',
+                amber: 'border-l-4 border-l-amber-700 bg-amber-50/60 text-slate-900',
+                red: 'border-l-4 border-l-red-700 bg-red-50 text-red-950 font-semibold'
+            };
+
+            const tStr = new Date().toTimeString().split(' ')[0];
+            const div = document.createElement('div');
+            div.className = `p-1.5 border border-slate-300 ${colors[tone] || colors.blue}`;
+            div.innerHTML = `<span class="text-slate-500">[${tStr}]</span> <b class="text-slate-950">${code}:</b> ${text}`;
+
+            box.prepend(div);
+            while (box.children.length > 25) {
+                box.removeChild(box.lastChild);
+            }
+        }
+
+        function pushPeriodicGostLog() {
+            const samples = [
+                { code: 'КОД-112', msg: `Контроль MPPT GB1: тыльная генерация +${state.pvRearKw.toFixed(2)} кВт при альбедо α=${state.albedo.toFixed(2)}.`, tone: 'green' },
+                { code: 'КОД-118', msg: `Теплообменник когенерации E1: подача ${state.sofcThermalKw.toFixed(2)} кВт_т, температура ячеек GB2 +${state.batteryTempC.toFixed(1)}°C.`, tone: 'amber' },
+                { code: 'КОД-125', msg: `Шина UZ1: U=${state.dcBusVolt.toFixed(1)} В, ток накопителя ${state.batteryCurrentA >= 0 ? '+' : ''}${state.batteryCurrentA.toFixed(1)} А.`, tone: 'blue' }
+            ];
+            const item = samples[Math.floor(Math.random() * samples.length)];
+            addGostLog(item.code, item.msg, item.tone);
+        }
+
+        function clearGostLog() {
+            document.getElementById('gostLogContainer').innerHTML = '';
+            addGostLog('КОД-105', 'Журнал оперативных сообщений очищен дежурным оператором.', 'blue');
+        }
+
+        function openProtocolModal() {
+            document.getElementById('protLocationName').textContent = KAZAN_SITES[state.siteKey].name;
+            document.getElementById('protWeather').textContent = `${state.ambientTempC > 0 ? '+' : ''}${state.ambientTempC.toFixed(1)}°C | Инсоляция ${state.insolationWm2} Вт/м² | Альбедо α=${state.albedo.toFixed(2)}`;
+
+            const rows = [
+                ['G1', 'Электрическая мощность модуля ТОТЭ (SOFC)', '0.60 .. 5.00 кВт', `${state.sofcPowerKw.toFixed(2)} кВт`, 'СООТВЕТСТВУЕТ'],
+                ['E1', 'Тепловая мощность когенерационного контура', '0.40 .. 3.00 кВт_т', `${state.sofcThermalKw.toFixed(2)} кВт_т`, 'СООТВЕТСТВУЕТ'],
+                ['GB1', 'Мощность бифасиальной СЭС (Фронт + Тыл)', '0.00 .. 4.20 кВт', `${state.pvTotalKw.toFixed(2)} кВт (Тыл +${state.pvRearKw.toFixed(2)} кВт)`, 'СООТВЕТСТВУЕТ'],
+                ['UZ1', 'Напряжение гибридной шины постоянного тока', '46.0 .. 54.0 В', `${state.dcBusVolt.toFixed(1)} В`, 'СООТВЕТСТВУЕТ'],
+                ['GB2', 'Уровень заряда LiFePO4 накопителя (SoC)', '15.0 .. 100.0 %', `${state.socPercent.toFixed(1)} %`, 'СООТВЕТСТВУЕТ'],
+                ['C1', 'Готовность буфера суперконденсаторов (гашение пиков)', '≥ 80.0 %', `${state.supercapPercent.toFixed(1)} %`, 'СООТВЕТСТВУЕТ'],
+                ['RN1..7', 'Суммарная мощность подключенных потребителей', '≤ 6.80 кВт', `${state.totalLoadKw.toFixed(2)} кВт`, 'СООТВЕТСТВУЕТ']
+            ];
+
+            const tbody = document.getElementById('protocolTableBody');
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <td class="p-2 font-bold">${r[0]}</td>
+                    <td class="p-2">${r[1]}</td>
+                    <td class="p-2 text-center text-slate-600">${r[2]}</td>
+                    <td class="p-2 text-right font-bold">${r[3]}</td>
+                    <td class="p-2 text-center font-bold text-green-800">${r[4]}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('protocolModal').classList.remove('hidden');
+        }
+
+        function closeProtocolModal() {
+            document.getElementById('protocolModal').classList.add('hidden');
+        }
+
+        function copyProtocolText() {
+            const payload = {
+                cipher: 'АМЭМ-КЗН.421457.001-Э3',
+                site: KAZAN_SITES[state.siteKey].name,
+                generationKw: { total: state.totalGenKw, sofcG1: state.sofcPowerKw, thermalE1: state.sofcThermalKw, solarGB1: state.pvTotalKw, albedo: state.albedo },
+                storageGB2: { socPercent: state.socPercent, supercapC1Percent: state.supercapPercent, busVolt: state.dcBusVolt, currentA: state.batteryCurrentA },
+                loadRN: { totalKw: state.totalLoadKw, netBalanceKw: state.netBalanceKw }
+            };
+            const area = document.createElement('textarea');
+            area.value = JSON.stringify(payload, null, 2);
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+            showGostToast('Срез протокола испытаний по ГОСТ скопирован в буфер обмена!', 'green');
+        }
+
+        function showGostToast(msg, tone = 'blue') {
+            const container = document.getElementById('toastContainer');
+            const styles = {
+                green: 'border-green-800 bg-green-50 text-green-950',
+                blue: 'border-blue-900 bg-blue-50 text-blue-950',
+                amber: 'border-amber-800 bg-amber-50 text-amber-950',
+                red: 'border-red-800 bg-red-50 text-red-950'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto p-3 border-2 shadow-md font-mono text-xs font-bold flex items-center justify-between gap-2 ${styles[tone] || styles.blue}`;
+            el.innerHTML = `
+                <span>${msg}</span>
+                <button onclick="this.parentElement.remove()" class="px-1.5 py-0.5 bg-white border border-slate-700 text-slate-900">[X]</button>
+            `;
+            container.appendChild(el);
+            setTimeout(() => { if (el.parentElement) el.remove(); }, 4200);
+        }
+    </script>
+</body>
+</html>
